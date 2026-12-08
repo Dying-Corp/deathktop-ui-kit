@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deathktop OS UI kit</title>
+<meta name="claude:search" content="UI kit and style guide for the in-game office computer of a dark management game. It lists canvas, grid, colour, type, component, feedback and copy rules, and includes a playable 1024 by 768 test screen with a scalable number of camera feeds, an employee manager and a diplomacy tab. Dark CRT look, like a grim retro operating system on a boss's desk.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cold corporate HR software running in a bunker. Clinical, grim, exact.
+   IDEA: the boss's CRT office computer; this page is the spec sheet taped beside it.
+   PICTURE: the live 1024x768 screen inside a plastic monitor bezel, under one desk lamp.
+   COLOUR+TYPE: void black, bone text, blood = suspicion, bile = money; VT323 readouts, IBM Plex Mono/Sans.
+   LAYOUT: modest title, test toolbar, monitor; then spec sections with tables and a live component gallery. */
+:root{color-scheme:dark;--void:#0b0908;--panel:#15120e;--panel2:#1f1a14;--line:#3b342a;--bone:#ddd3ba;--ash:#8f8674;--blood:#d11a22;--blood-d:#5c0f12;--rust:#d9822b;--bile:#9cc23a;--pill:#4fb8b0;--page:#0e0c0a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--bone);font:16px/1.6 'IBM Plex Sans',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:VT323,monospace;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:52px}h2{font-size:42px;margin-bottom:8px}h3{font-size:28px;margin:0 0 8px}
+p{max-width:68ch;margin:0 0 12px}a{color:var(--bile)}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+pre,.scroll{overflow-x:auto}code{font-family:'IBM Plex Mono',monospace;font-size:14px;overflow-wrap:anywhere;color:var(--bone);background:var(--panel2);padding:1px 5px}
+html{scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--ash)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+/* ---------- KIT: shared by the test screen and the gallery (px = canvas px) ---------- */
+.k{font:18px/1.35 'IBM Plex Mono',monospace;color:var(--bone)}
+.k .vt{font-family:VT323,monospace;font-weight:400}
+.k .lbl{font-size:16px;font-weight:600;color:var(--ash)}
+.k .btn{font:600 16px/1.25 'IBM Plex Mono',monospace;color:var(--bone);background:var(--panel2);border:2px solid var(--line);min-height:48px;padding:10px 14px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px;width:100%;border-radius:0}
+.k .btn small{font-weight:400;font-size:16px;color:var(--ash)}
+.k .btn .row{display:flex;justify-content:space-between;gap:8px}
+.k .btn:hover,.k .btn.is-hover{border-color:var(--bone)}
+.k .btn:active,.k .btn.is-press{background:var(--bone);color:var(--void)}.k .btn:active small,.k .btn.is-press small{color:var(--void)}
+.k .btn:focus-visible,.k .btn.is-focus{outline:2px solid var(--bile);outline-offset:2px}
+.k .btn.danger{border-color:var(--blood-d)}.k .btn.danger .act{color:#ff8f86}
+.k .btn.pill{border-color:#1f4a47}.k .btn.pill .act{color:var(--pill)}
+.k .btn.buy .act{color:var(--bile)}
+.k .btn:disabled{cursor:not-allowed;color:var(--ash);border-color:var(--line);background:var(--panel)}.k .btn:disabled .price{color:var(--blood)}.k .btn:disabled .act{color:var(--ash)}
+.k .btn.locked{background:repeating-linear-gradient(135deg,var(--panel) 0 8px,var(--panel2) 8px 16px);color:var(--ash);border-style:dashed;cursor:not-allowed}
+.k .tag{display:inline-block;font:600 16px/1 'IBM Plex Mono',monospace;padding:4px 8px;border:2px solid var(--line);color:var(--ash)}
+.k .tag.bile{color:var(--bile);border-color:#3d4d17}.k .tag.blood{color:var(--blood);border-color:var(--blood-d)}.k .tag.pill{color:var(--pill);border-color:#1f4a47}.k .tag.rust{color:var(--rust);border-color:#5a3712}
+.k .bar{height:16px;background:var(--panel2);border:2px solid var(--line)}.k .bar i{display:block;height:100%;background:var(--bone);transition:width .2s}
+.k .bar.warn i{background:var(--rust)}.k .bar.crit i{background:var(--blood)}.k .bar.crit{animation:blink 1s steps(2) infinite}
+.k .gauge{height:20px;border:2px solid var(--line);background:var(--panel2);position:relative}
+.k .gauge i{display:block;height:100%;background:var(--bone);transition:width .2s}
+.k .gauge::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(5% - 2px),var(--panel) calc(5% - 2px) 5%)}
+.k .gauge.warn i{background:var(--rust)}.k .gauge.crit i{background:var(--blood)}.k .gauge.crit{animation:blink 1s steps(2) infinite}
+.k .card{background:var(--panel);border:2px solid var(--line);padding:16px;position:relative}
+.k .card.crit{border-color:var(--blood)}.k .card.dead{filter:grayscale(1);opacity:.7}
+.k .money{font-family:VT323,monospace;font-size:36px;line-height:1;color:var(--bile)}
+.k .toast{background:var(--panel);border:2px solid var(--line);padding:12px 16px;font-size:16px;width:320px;animation:in .15s}
+.k .toast.warn{border-color:var(--rust)}.k .toast.crit{border-color:var(--blood)}.k .toast b{display:block;font-size:16px}
+.k .toast.crit b{color:var(--blood)}.k .toast.warn b{color:var(--rust)}.k .toast.info b{color:var(--bile)}
+.k .tab{font:600 18px/1 'IBM Plex Mono',monospace;color:var(--ash);background:transparent;border:2px solid var(--line);border-bottom:0;height:40px;padding:0 18px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.k .tab:hover{color:var(--bone)}.k .tab.on{background:var(--bone);color:var(--void);border-color:var(--bone)}
+.k .tab.locked{cursor:not-allowed;border-style:dashed}.k .tab em{font-style:normal;font-size:16px;color:var(--rust)}
+.k .kv{display:flex;justify-content:space-between;gap:8px;font-size:16px;margin:6px 0}.k .kv span{color:var(--ash)}
+.k .flt{position:absolute;right:12px;bottom:12px;font:600 16px 'IBM Plex Mono';color:var(--blood);animation:up 1.4s forwards;pointer-events:none}
+@keyframes blink{50%{border-color:var(--blood)}}
+@keyframes up{to{transform:translateY(-36px);opacity:0}}
+@keyframes in{from{transform:translateX(16px);opacity:0}}
+@keyframes rec{50%{opacity:0}}
+@keyframes shake{25%{transform:translate(-3px,1px)}50%{transform:translate(3px,-1px)}75%{transform:translate(-2px,0)}}
+@keyframes noise{to{background-position:0 64px}}
+</style>
+
+<style>
+.hero{background:radial-gradient(70% 60% at 50% 0,#2a2118 0,var(--page) 70%)}
+.hero .lead{color:var(--ash);margin:10px 0 24px}
+.tools{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:18px}
+.grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.grp>span{font-size:13px;color:var(--ash);margin-right:2px}
+.pb{font:600 14px 'IBM Plex Sans',sans-serif;min-height:40px;padding:0 14px;background:var(--panel);color:var(--bone);border:1px solid var(--line);cursor:pointer}
+.pb:hover{border-color:var(--bone)}.pb[aria-pressed=true]{background:var(--bone);color:var(--void)}.pb:focus-visible{outline:2px solid var(--bile);outline-offset:2px}
+.pb.red{border-color:var(--blood-d)}
+.mwrap{overflow-x:auto;padding-bottom:6px}
+.bezel{margin:0 auto;padding:clamp(10px,2.2vw,26px);background:linear-gradient(160deg,#2f2a23,#181511 60%);border-radius:clamp(14px,2.4vw,30px);box-shadow:0 30px 80px #000,inset 0 1px #4a4237;max-width:1080px}
+.mwrap.native .bezel{width:max-content;max-width:none}
+.screen{position:relative;width:100%;aspect-ratio:4/3;overflow:hidden;background:#000;border-radius:2.2%/2.8%;box-shadow:inset 0 0 0 2px #050404}
+.mwrap.native .screen{width:1024px}
+.under{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--ash);margin-top:12px;max-width:1080px;margin-inline:auto}
+</style>
+<header class="band hero">
+<div class="wrap">
+<h1>Deathktop OS UI kit</h1>
+<p class="lead">Every rule for the boss's computer, and a working 1024×768 screen to test them on. Click employees on the camera feed, motivate them, hire, bribe and lose. Add cameras with − and + to test the switcher at any count.</p>
+<div class="tools" id="tools">
+ <div class="grp"><span>Overlays</span><button class="pb" data-t="grid" aria-pressed="false">12-col grid</button><button class="pb" data-t="safe" aria-pressed="false">Safe area</button><button class="pb" data-t="crt" aria-pressed="true">CRT shader</button></div>
+ <div class="grp"><span>Simulation</span><button class="pb" id="spd">Speed 1×</button><button class="pb" id="pause" aria-pressed="false">Pause</button></div>
+ <div class="grp"><span>Force state</span><button class="pb red" data-f="susp">Suspicion 88%</button><button class="pb red" data-f="mental">Mental 20</button><button class="pb red" data-f="over">Game over</button></div>
+ <div class="grp"><span>Cameras</span><button class="pb" data-c="-1" aria-label="Remove a camera">−</button><b id="ncam" style="min-width:2ch;text-align:center">2</b><button class="pb" data-c="1" aria-label="Add a camera">+</button></div>
+ <div class="grp"><span>Start</span><button class="pb" data-p="mid">Mid-game</button><button class="pb" data-p="late">Late game · 10 cams</button><button class="pb" data-p="fresh">Fresh start</button></div>
+ <div class="grp"><span>Zoom</span><button class="pb" data-z="fit" aria-pressed="true">Fit</button><button class="pb" data-z="1" aria-pressed="false">100%</button></div>
+</div>
+<div class="mwrap" id="mwrap">
+<div class="bezel"><div class="screen" id="screen">
+<div class="k os" id="os">
+ <div class="top" id="top">
+  <div class="brand vt">DEATHKTOP</div>
+  <div class="stat"><span class="lbl">Treasury</span><b class="money" id="money">$0</b><span class="rate" id="rate">+$0.0/s</span></div>
+  <div class="stat sus"><span class="lbl">Suspicion</span><div class="gauge" id="sg"><i id="sfill"></i></div><b class="vt sv" id="sval">0%</b></div>
+  <div class="clock vt" id="clock">08:00</div>
+ </div>
+ <nav class="tabs" id="tabs">
+  <button class="tab on" data-a="tab" data-v="cam">Cameras</button>
+  <button class="tab" data-a="tab" data-v="emp">Employees</button>
+  <button class="tab" data-a="tab" data-v="dip">Diplomacy</button>
+  <button class="tab locked" disabled>Upgrades <em>M2</em></button>
+  <button class="tab locked" disabled>Mail <em>M2</em></button>
+ </nav>
+ <main class="view" id="view"></main>
+ <div class="toasts" id="toasts"></div>
+ <div class="over" id="over" hidden></div>
+ <div class="gov" id="gov"></div>
+ <div class="sov" id="sov"></div>
+ <div class="crt" id="crt"></div>
+</div>
+</div></div>
+</div>
+<div class="under"><span id="scl">Canvas 1024×768</span><span>Balancing numbers in the test screen are placeholders for Milestone 1 playtests.</span></div>
+</div>
+</header>
+
+<style>
+.os{position:absolute;left:0;top:0;width:1024px;height:768px;transform-origin:0 0;background:var(--void);overflow:hidden}
+.os .top{position:absolute;inset:0 0 auto;height:56px;display:flex;align-items:center;gap:24px;padding:0 32px;background:var(--panel);border-bottom:2px solid var(--line)}
+.os .brand{font-size:30px;white-space:nowrap;letter-spacing:1px;display:flex;gap:8px;align-items:baseline;margin-right:auto}.os .brand small{font-size:18px;color:var(--ash)}
+.os .stat{display:flex;align-items:center;gap:10px}.os .rate{font-size:16px;color:var(--bile)}
+.os .sus .gauge{width:160px}.os .sv{font-size:30px;width:52px;text-align:right}
+.os .clock{font-size:30px;color:var(--ash)}
+.os .tabs{position:absolute;left:0;right:0;top:56px;height:48px;display:flex;align-items:flex-end;gap:4px;padding:0 32px;border-bottom:2px solid var(--bone)}
+.os .view{position:absolute;left:0;right:0;top:104px;bottom:0;padding:24px 32px 32px}
+.os .cols{display:grid;grid-template-columns:632px 304px;gap:24px;height:100%}
+.os .feed{position:relative;width:632px;height:400px;border:2px solid var(--line);overflow:hidden;background:#0d0c0a}
+.os .feed svg{display:block;width:100%;height:100%}
+.os .noise{position:absolute;inset:0;pointer-events:none;opacity:.5;background:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 2px,transparent 2px 4px),repeating-linear-gradient(90deg,rgba(0,0,0,.25) 0 1px,transparent 1px 5px);animation:noise .5s steps(8) infinite}
+.os .ctag,.os .rec,.os .ts{position:absolute;font:600 16px 'IBM Plex Mono';background:rgba(11,9,8,.75);padding:2px 8px}
+.os .ctag{left:10px;top:10px}.os .rec{right:10px;top:10px;color:var(--blood)}.os .rec i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--blood);margin-right:6px;animation:rec 1s steps(2) infinite}
+.os .ts{left:10px;bottom:10px;color:var(--ash)}
+.k .strip{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;margin-top:16px}
+.k .strip.paged{grid-template-columns:48px repeat(4,minmax(0,1fr)) 48px}
+.k .cbtn{min-height:56px;padding:8px 10px}.k .cbtn.on{background:var(--bone);color:var(--void);border-color:var(--bone)}.k .cbtn.on small{color:var(--void)}.k .cbtn.alert{border-color:var(--blood)}
+.k .arr{align-items:center;justify-content:center;font:32px/1 VT323,monospace;padding:0;position:relative}
+.k .dot{display:none;width:10px;height:10px;border-radius:50%;background:var(--blood);flex:none;align-self:center}
+.k .alert .dot{display:block;animation:rec 1s steps(2) infinite}.k .arr .dot{position:absolute;top:6px;right:6px}
+.k .cap{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:16px;color:var(--ash)}
+.os .quad{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:632px;height:400px}
+.os .feed.mini{width:308px;height:192px;cursor:pointer}.os .feed.mini .nm{display:none}.os .feed.mini:hover{border-color:var(--bone)}
+.os .feed.alert{border-color:var(--blood)}.os .feed.none{display:grid;place-items:center;color:var(--ash);font-size:16px;border-style:dashed;cursor:default}
+.os .tbl{max-height:536px;overflow-y:auto;scrollbar-color:var(--line) transparent}.os .tbl th{position:sticky;top:0;background:var(--void);z-index:1}
+.os .who{cursor:pointer}.os .who:focus{outline:none}.os .who:focus-visible .hit{stroke:var(--bile);stroke-width:2}
+.os .who.tased{animation:shake .15s infinite}.os .who.tased .body{fill:#7a2a25}
+.os .who.drugged .eye{fill:var(--pill)}
+.os .side{display:flex;flex-direction:column;gap:12px;height:100%}
+.os .side .acts{display:flex;flex-direction:column;gap:8px;margin-top:auto}
+.os .empty{color:var(--ash);font-size:16px;border:2px dashed var(--line);padding:24px;text-align:center}
+.os table{width:100%;border-collapse:collapse;font-size:16px}
+.os th{text-align:left;color:var(--ash);font-weight:600;padding:8px;border-bottom:2px solid var(--line)}
+.os td{padding:10px 8px;border-bottom:2px solid var(--panel2);vertical-align:middle}
+.os td.n{text-align:right;font-variant-numeric:tabular-nums}
+.os tr.dead td{color:var(--ash);text-decoration:line-through}.os tr.vac td{color:var(--ash)}
+.os .mini{width:96px}.os .mini .bar{height:12px}
+.k .vbtn{font:600 16px 'IBM Plex Mono';background:var(--panel2);color:var(--bone);border:2px solid var(--line);height:40px;padding:0 12px;cursor:pointer}.k .vbtn:hover{border-color:var(--bone)}
+.os .big{font-size:96px;line-height:.85}
+.os .scale{display:flex;justify-content:space-between;font-size:16px;color:var(--ash);margin-top:8px}
+.os .toasts{position:absolute;right:32px;top:120px;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.os .over{position:absolute;inset:0;background:rgba(6,5,4,.94);display:grid;place-items:center;text-align:center}.os .over[hidden]{display:none}
+.os .over h2{font-size:120px;color:var(--blood);margin:0;line-height:.9}
+.os .over p{margin:8px auto 24px;color:var(--ash);font-size:18px;max-width:560px}
+.os .over dl{display:grid;grid-template-columns:repeat(3,180px);gap:16px;margin:0 auto 32px}.os .over dt{font-size:16px;color:var(--ash)}.os .over dd{margin:0;font:40px VT323}
+.os .over .btn{width:280px;margin:0 auto;align-items:center}
+.os .gov,.os .sov{position:absolute;pointer-events:none;display:none}
+.os .gov{inset:0 32px;grid-template-columns:repeat(12,58px);gap:24px}.os .gov i{background:rgba(209,26,34,.13);border-inline:1px solid rgba(209,26,34,.4)}
+.os .sov{inset:32px;outline:2px dashed var(--bile);box-shadow:0 0 0 32px rgba(156,194,58,.08)}
+.os.g-on .gov{display:grid}.os.s-on .sov{display:block}
+.os .crt{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.75) 100%);mix-blend-mode:multiply}
+.os.crt-off .crt{display:none}
+.os.alarm .top{border-bottom-color:var(--blood)}
+</style>
+
+<style>
+.nav{position:sticky;top:0;z-index:5;background:rgba(14,12,10,.94);border-block:1px solid var(--line);display:flex;gap:4px;padding:0 max(5vw,16px);overflow-x:auto}
+.nav a{flex:none;color:var(--ash);text-decoration:none;font-size:14px;font-weight:600;padding:14px 12px}.nav a:hover{color:var(--bone)}
+@media(max-width:900px){.nav{position:static}}
+.sec{border-bottom:1px solid var(--line)}
+.sec .intro{color:var(--ash)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;margin-top:24px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+ul.rules{margin:0;padding-left:20px}ul.rules li{margin:0 0 10px;max-width:68ch}ul.rules b{color:var(--bone)}
+table.spec{width:100%;border-collapse:collapse;margin-top:16px;font-size:15px}
+.spec th{text-align:left;font-weight:600;color:var(--ash);border-bottom:1px solid var(--line);padding:8px 10px}
+.spec td{border-bottom:1px solid #221d17;padding:10px;vertical-align:top}
+.spec td.nw{white-space:nowrap}
+.sw{display:inline-block;width:36px;height:36px;border:1px solid #4a4237;vertical-align:middle}
+.mono{font-family:'IBM Plex Mono',monospace;font-size:14px}
+.gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;margin-top:24px;align-items:start}
+.gi{background:var(--void);border:1px solid var(--line);padding:20px;display:flex;flex-direction:column;gap:12px}
+.gi h3{font-size:26px}.gi .note{font:14px/1.5 'IBM Plex Sans',sans-serif;color:var(--ash);margin:0}
+.gi .stackv{display:flex;flex-direction:column;gap:10px}
+.tsample{display:flex;align-items:baseline;gap:16px;border-bottom:1px solid #221d17;padding:12px 0;flex-wrap:wrap}.tsample span:first-child{width:150px;color:var(--ash);font-size:14px}
+.copy td:nth-child(2){color:var(--bile)}.copy td:nth-child(3){color:#ff8f86}
+.ms{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;margin-top:24px}
+.ms div{border-top:3px solid var(--line);padding-top:12px}.ms div.now{border-top-color:var(--bile)}
+.ms h3 small{font:600 14px 'IBM Plex Sans';color:var(--ash);margin-left:8px}
+.ms ul{margin:0;padding-left:18px;color:var(--ash)}.ms li{margin-bottom:6px}
+</style>
+<nav class="nav scroll"><a href="#screen-grid">Screen and grid</a><a href="#cameras">Cameras at scale</a><a href="#colour">Colour</a><a href="#type">Type</a><a href="#components">Components</a><a href="#feedback">States and feedback</a><a href="#copy">Copy and tone</a><a href="#milestones">Milestone scope</a></nav>
+
+<section class="band sec" id="screen-grid"><div class="wrap">
+<h2>Design at 1024×768, test through the shader</h2>
+<p class="intro">The interface lives on a 3D CRT in the office scene, rendered to a texture. The player's real monitor resolution never matters; the texture does.</p>
+<div class="two">
+<ul class="rules">
+<li><b>One canvas.</b> Every screen is built on a 1024×768 (4:3) render texture. Mock up, export and review at that size only.</li>
+<li><b>32px safe area on every side.</b> The bezel and the curved glass eat the edges. Backgrounds may bleed; text and clickable things never leave it.</li>
+<li><b>12 columns, 58px wide, 24px gutters</b> inside the safe area. Every panel starts and ends on a column edge.</li>
+<li><b>8px spacing unit.</b> Paddings, gaps and heights are multiples of 8. The only exception is the 2px stroke.</li>
+<li><b>No detail under 2px.</b> Strokes are 2px, icons are at least 24px, and nothing important is drawn in hairlines: the dark shader and grain erase them.</li>
+<li><b>Test through the shader.</b> Approve a screen only after seeing it on the monitor in the office scene, with the post-process on, from the player's chair.</li>
+</ul>
+<div class="scroll"><table class="spec stack">
+<thead><tr><th>Region</th><th>Position</th><th>Holds</th></tr></thead>
+<tbody>
+<tr><td>Top bar</td><td class="nw mono">y 0–56</td><td>Brand, treasury, income per second, suspicion gauge, clock. Visible on every tab.</td></tr>
+<tr><td>Tab bar</td><td class="nw mono">y 56–104</td><td>Cameras, Employees, Diplomacy; later Upgrades and Mail. Tabs are 40px tall.</td></tr>
+<tr><td>View</td><td class="nw mono">y 104–768</td><td>Padding 24 top, 32 sides and bottom: a 960×608 working area.</td></tr>
+<tr><td>Main column</td><td class="nw mono">cols 1–8, 632px</td><td>Camera feed (632×400), tables, the big suspicion gauge.</td></tr>
+<tr><td>Side column</td><td class="nw mono">cols 9–12, 304px</td><td>Selected employee, actions, hiring, diplomacy options.</td></tr>
+<tr><td>Toasts</td><td class="nw mono">right 32, top 120</td><td>320px wide, at most 3 stacked, newest at the bottom, 4s each.</td></tr>
+</tbody></table></div>
+</div>
+</div></section>
+
+<section class="band sec" id="cameras"><div class="wrap">
+<h2>Any number of cameras, one switcher</h2>
+<p class="intro">Building extensions add rooms, and each room brings its cameras, with no maximum. The camera UI is built for every count, from the 2 of the proof of concept to dozens late in a run. Test it with the Cameras − / + buttons or the late-game start above.</p>
+<div class="two">
+<ul class="rules">
+<li><b>One feed, one strip.</b> The feed is always 632×400 at the top of the main column, and the switcher strip always sits under it, whatever the count.</li>
+<li><b>1–4 cameras fill the strip</b> in equal widths. From 5 on, the strip pages in fours with 48px arrows at both ends. It never wraps to a second row and never shrinks its buttons.</li>
+<li><b>Names:</b> CAM plus a two-digit number in build order, then the room: CAM 07 · Work room D. Numbers are never reused or reordered when rooms are added.</li>
+<li><b>Alerts travel.</b> A camera showing a critical employee gets a blinking blood dot and border. If it is on another page, the arrow pointing to it carries the dot. The player never pages blind to find a crisis.</li>
+<li><b>Selection survives switching.</b> The side panel keeps the selected employee; when they are off screen, the camera row becomes a Go to CAM button.</li>
+</ul>
+<ul class="rules">
+<li><b>2×2 view</b> shows the current page's four feeds at half size. Clicking a feed opens it; clicking an employee selects them without leaving the grid. Mini feeds drop the timestamp and desk names, which would fall under 16px.</li>
+<li><b>Render only what is on screen:</b> one feed in single view, at most four at half resolution in 2×2. Off-screen cameras do not render. This answers the proof of concept's risk of rendering performance with multiple cameras.</li>
+<li><b>Shortcuts:</b> keys 1–9 open cameras 1–9; [ and ] step through all of them.</li>
+<li><b>Lists scale with it.</b> The staff register scrolls inside its panel under a sticky header and gains a Cam column; it never pushes the side column or the top bar.</li>
+<li><b>Toasts about a person name their camera,</b> so the player knows where to look.</li>
+</ul>
+</div>
+<div class="scroll"><table class="spec stack">
+<thead><tr><th>Cameras</th><th>Strip</th><th>Extras</th></tr></thead>
+<tbody>
+<tr><td class="nw">1</td><td>One full-width button</td><td>No 2×2 toggle</td></tr>
+<tr><td class="nw">2–4</td><td>Equal-width buttons, one per camera</td><td>2×2 toggle</td></tr>
+<tr><td class="nw">5 and more</td><td>‹ arrow, four 124px buttons, › arrow; caption "Cameras 5–8 of 10"</td><td>Alert dots on arrows, 2×2 shows the current page</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band sec" id="colour"><div class="wrap">
+<h2>Colour means something, every time</h2>
+<p class="intro">The palette is a dark room with four lit signals. A colour that carries meaning is never used for decoration.</p>
+<div class="scroll"><table class="spec stack">
+<thead><tr><th></th><th>Token</th><th>Hex</th><th>Use for</th><th>Never</th></tr></thead>
+<tbody id="tok"></tbody></table></div>
+<div class="two">
+<ul class="rules">
+<li><b>No pure white.</b> Bone is the brightest value on screen; #ffffff blooms through the shader and burns the CRT look.</li>
+<li><b>Primary text reaches 7:1</b> against its panel, because the shader removes roughly a third of the contrast. Ash is only for labels at 16px or more.</li>
+</ul>
+<ul class="rules">
+<li><b>Status is never colour alone.</b> Critical states also blink at 1Hz, change the border and show a number, so they read in grain and for colour-blind players.</li>
+<li><b>Blood is rationed.</b> If more than one blood element is on screen without a crisis, one of them is wrong.</li>
+</ul>
+</div>
+</div></section>
+
+<section class="band sec" id="type"><div class="wrap">
+<h2>Two typefaces: a readout and a form</h2>
+<p class="intro">VT323 carries numbers and titles, so money and suspicion read like a terminal readout. IBM Plex Mono carries everything you read as a sentence or click.</p>
+<div class="k" style="margin-top:16px" id="tscale"></div>
+<div class="two">
+<ul class="rules">
+<li><b>16px minimum</b> at canvas size, everywhere, including tags and table cells. Below that the texture turns letters to mush.</li>
+<li><b>Four sizes only:</b> 36, 32, 18 and 16, plus the two display sizes reserved for the diplomacy gauge and the game-over screen.</li>
+</ul>
+<ul class="rules">
+<li><b>Numbers:</b> money as <code>$12,480</code> with no cents; income as <code>+$14.2/s</code>; suspicion and mental health as whole numbers. Columns of numbers align right.</li>
+<li><b>Sentence case</b> for all labels and buttons. Capitals are kept for system stamps only: REC, CAM 01, ARRESTED.</li>
+</ul>
+</div>
+</div></section>
+
+<section class="band sec" id="components"><div class="wrap">
+<h2>Components</h2>
+<p class="intro">Drawn here with the same code as the test screen, at canvas pixels. Labels under each one give the rule.</p>
+<div class="gal k" id="gal"></div>
+</div></section>
+
+<section class="band sec" id="feedback"><div class="wrap">
+<h2>The three gauges are always readable</h2>
+<p class="intro">Money and suspicion sit in the top bar on every tab. Mental health is shown wherever an employee is. The player is warned before anything is lost.</p>
+<div class="two">
+<div class="scroll"><table class="spec stack">
+<thead><tr><th>Gauge</th><th>Range</th><th>State</th><th>Treatment</th></tr></thead>
+<tbody>
+<tr><td>Suspicion</td><td class="nw mono">0–49</td><td>Calm</td><td>Bone fill.</td></tr>
+<tr><td>Suspicion</td><td class="nw mono">50–74</td><td>Watched</td><td>Rust fill.</td></tr>
+<tr><td>Suspicion</td><td class="nw mono">75–99</td><td>Critical</td><td>Blood fill, gauge border blinks at 1Hz, top bar rule turns blood, one toast each time the line is crossed.</td></tr>
+<tr><td>Suspicion</td><td class="nw mono">100</td><td>Arrested</td><td>Game-over screen.</td></tr>
+<tr><td>Mental health</td><td class="nw mono">51–100</td><td>Stable</td><td>Bone bar.</td></tr>
+<tr><td>Mental health</td><td class="nw mono">26–50</td><td>Strained</td><td>Rust bar. Output falls with mental health.</td></tr>
+<tr><td>Mental health</td><td class="nw mono">1–25</td><td>Critical</td><td>Blood bar blinks, card border blood, one toast with the name.</td></tr>
+<tr><td>Mental health</td><td class="nw mono">0</td><td>Deceased</td><td>Card greyed, actions removed, desk keeps the body until replaced.</td></tr>
+</tbody></table></div>
+<ul class="rules">
+<li><b>Every action answers within 100ms</b> in three ways: the target changes (figure shakes when tased, eyes go cyan when drugged), a floating delta shows the cost, and a sound hook fires (sounds arrive in Milestone 3).</li>
+<li><b>The cost is printed on the button.</b> Effect, mental-health loss and suspicion gain sit under every motivation label before the click.</li>
+<li><b>Unaffordable</b> buttons stay visible and disabled with the price in blood. <b>Locked</b> features are hatched, dashed and tagged with what unlocks them.</li>
+<li><b>No confirmation for motivation.</b> The friction is in the consequences. Only irreversible deliberate acts (terminating a contract, Milestone 2) ask first.</li>
+<li><b>Interaction states:</b> hover lightens the border to bone; press inverts to bone on void; keyboard or pad focus draws a 2px bile outline offset by 2px.</li>
+<li><b>Targets are at least 40px tall</b> at canvas size, 48px for anything in the side column. The player is pointing through a 3D screen.</li>
+</ul>
+</div>
+</div></section>
+
+<section class="band sec" id="copy"><div class="wrap">
+<h2>The software is polite. The numbers are not.</h2>
+<p class="intro">The OS speaks like HR software: calm, euphemistic, detached. The discomfort the game is after comes from the gap between that voice and the exact numbers printed beside it.</p>
+<div class="scroll"><table class="spec stack copy">
+<thead><tr><th>What happens</th><th>Interface says</th><th>Never write</th></tr></thead>
+<tbody>
+<tr><td>Taser an employee</td><td>Motivate · taser lv 1</td><td>Shock, punish, torture</td></tr>
+<tr><td>Drug an employee</td><td>Performance supplement · lv 1</td><td>Drugs, inject, dose</td></tr>
+<tr><td>Suicide</td><td>D. Varga is no longer employed.</td><td>Killed themselves, died</td></tr>
+<tr><td>Kill and replace (M2)</td><td>Terminate contract</td><td>Kill, murder, execute</td></tr>
+<tr><td>Bribe the police</td><td>Donate to the precinct</td><td>Bribe, pay off cops</td></tr>
+<tr><td>Pay the mayor (M2)</td><td>Fund the mayor's campaign</td><td>Bribe the mayor</td></tr>
+<tr><td>Body disposal (M2)</td><td>Facilities: desk cleared</td><td>Body removed</td></tr>
+</tbody></table></div>
+<ul class="rules" style="margin-top:20px">
+<li><b>The game-over screen drops the act:</b> ARRESTED and BANKRUPT, in blood, with the shift's totals. It is the only place the OS stops pretending.</li>
+<li><b>Names over numbers:</b> employees are always shown by name and initial, never as "unit" or "worker 3".</li>
+</ul>
+</div></section>
+
+<section class="band" id="milestones"><div class="wrap">
+<h2>What the kit covers per milestone</h2>
+<div class="ms">
+<div class="now"><h3>Proof of concept<small>16/12/2026</small></h3><ul><li>Top bar with treasury and suspicion</li><li>Three tabs: Cameras, Employees, Diplomacy</li><li>Two cameras on one work room, clickable employees</li><li>Two roles (intern, accountant), up to four employees</li><li>Taser lv 1, supplement lv 1, precinct donation</li><li>Arrested and bankrupt game-over screens</li></ul></div>
+<div><h3>Alpha<small>10/02/2027</small></h3><ul><li>Upgrades and Mail tabs unlocked</li><li>Camera strip paging and 2×2 view, a room and cameras per building extension</li><li>Six roles, slot purchase, terminate with confirmation</li><li>Tool tiers 2 and 3, camera lv 2, heart-rate readout on the feed</li><li>Mayor option, contract cards with accept and refuse</li><li>Victory screen for CEO of the World</li></ul></div>
+<div><h3>Beta<small>24/03/2027</small></h3><ul><li>Final pass on warnings and feedback timing</li><li>Main menu and pause menu in the same kit</li><li>One sound per action category</li><li>Readability check with all rooms and cameras unlocked</li></ul></div>
+</div>
+</div></section>
+
+<script>
+{
+const $=s=>document.querySelector(s), os=$('#os'), view=$('#view');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ROLES={intern:{n:'Intern',base:3,cost:100,bonus:'No bonus. Cheapest output.'},acct:{n:'Accountant',base:2,cost:160,bonus:'+15% money from all staff'}};
+const SUR=['Varga','Okafor','Brandt','Ilić','Moreau','Haas','Lind','Petrov','Duarte','Novak','Sato','Berg','Keane','Ruiz','Adeyemi','Kowal','Fischer','Rossi','Laine','Mbeki','Ortiz','Weiss','Dahl','Kaya'];
+const TASE={m:14,s:7,b:10,x:1.8}, DRUG={m:9,s:4,b:20,x:1.5,c:45}, BRIBE={s:25,c:250};
+const PER=4, MAXC=16;
+let S,uid=0,tab='cam',cam=0,page=0,multi=false,sel=null,speed=1,paused=false;
+const mk=(name,role,mental)=>({id:++uid,name,role,mental,boost:0,mul:1,fx:'',alive:true,warned:mental<=25});
+function newName(){
+ const used=new Set(S.desks.filter(Boolean).map(e=>e.name));
+ for(let k=0;k<300;k++){const n='ABCDEFGHJKLMNPRST'[Math.floor(Math.random()*17)]+'. '+SUR[Math.floor(Math.random()*SUR.length)];if(!used.has(n))return n}
+ return 'N. Doe';
+}
+function start(p){
+ const mid=p==='mid',late=p==='late';
+ S={money:late?18400:mid?840:150,susp:late?52:mid?34:0,t:late?1310:mid?170:0,hires:late?14:mid?3:0,bribes:late?4:mid?1:0,earned:0,lost:0,warnS:false,over:null,dirty:false,cams:late?10:2,desks:[]};
+ S.desks=Array(S.cams*2).fill(null);
+ if(mid){S.desks[0]=mk('D. Varga','intern',72);S.desks[1]=mk('M. Okafor','acct',44);S.desks[2]=mk('L. Brandt','intern',61)}
+ if(late){
+  for(let i=0;i<20;i++){if(i%3===2&&i>2)continue;S.desks[i]=mk(newName(),i%4===1?'acct':'intern',Math.round(35+Math.random()*60))}
+  S.desks[13].mental=19;S.desks[13].warned=false;
+  const d=S.desks[8]=mk(newName(),'intern',0);d.alive=false;S.lost=1;
+ }
+ const f=S.desks.find(e=>e&&e.alive);sel=f?f.id:null;cam=0;page=0;multi=false;tab='cam';$('#over').hidden=true;render();
+}
+const fmt=n=>'$'+Math.floor(n).toLocaleString('en-US');
+const alive=()=>S.desks.filter(e=>e&&e.alive);
+const eff=e=>(0.35+0.65*e.mental/100)*(e.boost>0?e.mul:1);
+const out=e=>e.alive?ROLES[e.role].base*eff(e)*(1+0.15*alive().filter(a=>a.role==='acct').length):0;
+const rate=()=>alive().reduce((a,e)=>a+out(e),0);
+const hireCost=r=>Math.round(ROLES[r].cost*1.4**S.hires);
+const bribeCost=()=>Math.round(BRIBE.c*1.35**S.bribes);
+const lvl=(v,a,b)=>v<a?'':v<b?'warn':'crit';
+const mcls=m=>m>50?'':m>25?'warn':'crit';
+const find=id=>S.desks.find(e=>e&&e.id===id);
+const freeDesk=()=>S.desks.findIndex(e=>!e||!e.alive);
+const room=c=>String.fromCharCode(65+Math.floor(c/2));
+const camOf=e=>Math.floor(S.desks.indexOf(e)/2);
+const onCam=c=>[S.desks[c*2],S.desks[c*2+1]];
+const staffOn=c=>onCam(c).filter(e=>e&&e.alive).length;
+const critCams=()=>{const r=[];for(let c=0;c<S.cams;c++)if(onCam(c).some(e=>e&&e.alive&&e.mental<=25))r.push(c);return r};
+function goCam(c){cam=Math.max(0,Math.min(S.cams-1,c));page=Math.floor(cam/PER);multi=false;tab='cam';render()}
+function setCams(n){
+ n=Math.max(1,Math.min(MAXC,n));if(n===S.cams||S.over)return;
+ if(n>S.cams)while(S.desks.length<n*2)S.desks.push(null);
+ else{S.desks.length=n*2;if(sel&&!find(sel))sel=null}
+ S.cams=n;if(cam>=n)cam=n-1;page=Math.floor(cam/PER);
+ toast(`${n} camera${n>1?'s':''} · ${n*2} desks.`,'info','Facilities');render();
+}
+
+function toast(msg,kind='info',head){
+ const box=$('#toasts'),t=document.createElement('div');
+ t.className='toast '+kind;const b=document.createElement('b');b.textContent=head||({info:'Notice',warn:'Warning',crit:'Critical'})[kind];
+ t.append(b,document.createTextNode(msg));box.append(t);
+ while(box.children.length>3)box.firstChild.remove();setTimeout(()=>t.remove(),4000);
+}
+function die(e){e.alive=false;e.mental=0;e.boost=0;e.fx='';S.lost++;toast(e.name+' is no longer employed.','crit','Staff update');S.dirty=true}
+function suspCheck(){
+ S.susp=Math.max(0,Math.min(100,S.susp));
+ if(S.susp>=75&&!S.warnS){S.warnS=true;toast('Suspicion critical. The precinct is asking questions.','crit')}
+ if(S.susp<75)S.warnS=false;
+ if(S.susp>=100)gameOver('arrested');
+}
+function gameOver(k){
+ if(S.over)return;S.over=k;const o=$('#over');const m=Math.floor(S.t);
+ o.innerHTML=`<div><h2 class="vt">${k==='arrested'?'ARRESTED':'BANKRUPT'}</h2><p>${k==='arrested'?'Suspicion reached 100%. The police came through the front door.':'No staff left alive and no money to hire.'}</p>
+ <dl><div><dt>Shift length</dt><dd>${Math.floor(m/60)}h ${pad(m%60)}m</dd></div><div><dt>Money earned</dt><dd>${fmt(S.earned)}</dd></div><div><dt>Staff lost</dt><dd>${S.lost}</dd></div></dl>
+ <button class="btn" data-a="restart"><span>Start a new shift</span></button></div>`;
+ o.hidden=false;
+}
+function act(k,id){
+ const e=find(id);if(!e||!e.alive||S.over)return;let d;
+ if(k==='tase'){d=TASE;e.fx='tased'}else{if(S.money<DRUG.c)return;S.money-=DRUG.c;d=DRUG;e.fx='drugged'}
+ e.mental=Math.max(0,e.mental-d.m);S.susp+=d.s;e.boost=d.b;e.mul=d.x;
+ if(e.mental<=0)die(e);render();suspCheck();
+ const p=$('#who-panel');if(p){const f=document.createElement('span');f.className='flt';f.textContent=`−${d.m} mental · +${d.s}% suspicion`;p.append(f);setTimeout(()=>f.remove(),1400)}
+}
+function hire(r){
+ const i=freeDesk(),c=hireCost(r);if(i<0||S.money<c||S.over)return;
+ const e=mk(newName(),r,100);
+ S.money-=c;S.hires++;S.desks[i]=e;toast(`${e.name} joined as ${ROLES[r].n.toLowerCase()} at desk ${i+1}, CAM ${pad(Math.floor(i/2)+1)}.`,'info','Hired');render();
+}
+function bribe(){const c=bribeCost();if(S.money<c||S.over)return;S.money-=c;S.bribes++;S.susp-=BRIBE.s;suspCheck();toast('Donation received. Suspicion −25%.','info','Precinct');render()}
+
+/* ---------- views ---------- */
+function figure(e,i,cx){
+ const desk=`<polygon points="${cx-92},290 ${cx+92},290 ${cx+108},314 ${cx-108},314" fill="#2c251c"/><rect x="${cx-108}" y="314" width="216" height="40" fill="#1d1813"/><rect x="${cx-98}" y="354" width="10" height="30" fill="#17130f"/><rect x="${cx+88}" y="354" width="10" height="30" fill="#17130f"/><rect x="${cx+14}" y="246" width="58" height="44" fill="#24201a" stroke="#3b342a" stroke-width="2"/>`;
+ const tag=`<text class="nm" x="${cx}" y="378" text-anchor="middle" font-family="IBM Plex Mono" font-size="16" font-weight="600" fill="${e?(e.alive?'#ddd3ba':'#8f8674'):'#5b5346'}">${e?esc(e.name):'Desk '+(i+1)+' · vacant'}</text>`;
+ if(!e)return `<g><path d="M${cx-30} 290 L${cx-26} 236 L${cx+26} 236 L${cx+30} 290Z" fill="#1a1612"/>${desk}${tag}</g>`;
+ const on=sel===e.id;
+ const body=e.alive?`<path class="body" d="M${cx-36} 292 L${cx-28} 236 Q${cx} 222 ${cx+28} 236 L${cx+36} 292Z" fill="#5f574a"/><circle cx="${cx-4}" cy="206" r="18" fill="#6e6656"/><circle class="eye" cx="${cx+4}" cy="204" r="3" fill="#2b261f"/><circle class="eye" cx="${cx+11}" cy="204" r="3" fill="#2b261f"/>`
+  :`<path d="M${cx-36} 292 L${cx-20} 252 Q${cx+8} 240 ${cx+30} 266 L${cx+40} 292Z" fill="#3a352d"/><circle cx="${cx+26}" cy="274" r="17" fill="#433d34"/>`;
+ const br=on?`<path d="M${cx-60} 176 h16 M${cx-60} 176 v16 M${cx+60} 176 h-16 M${cx+60} 176 v16 M${cx-60} 300 h16 M${cx-60} 300 v-16 M${cx+60} 300 h-16 M${cx+60} 300 v-16" stroke="#ddd3ba" stroke-width="3" fill="none"/>`:'';
+ return `<g class="who ${e.fx}" data-a="sel" data-v="${e.id}" tabindex="0" role="button" aria-label="Inspect ${esc(e.name)}"><rect class="hit" x="${cx-64}" y="172" width="128" height="132" fill="transparent"/>${body}${br}</g>${desk}${tag}`;
+}
+function feed(c,mini){
+ const tint=['#1b1813','#191612','#1c1812','#171511'][Math.floor(c/2)%4],clk=c%2?470:160;
+ return `<div class="feed${mini?' mini':''}" data-ca="${c}"${mini?` data-a="focus" data-v="${c}"`:''}><svg viewBox="0 0 632 400" aria-label="Camera ${c+1} feed">
+ <defs><radialGradient id="cone" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#d9c9a0" stop-opacity=".16"/><stop offset="1" stop-color="#d9c9a0" stop-opacity="0"/></radialGradient></defs>
+ <rect width="632" height="400" fill="#0c0b09"/><polygon points="72,40 560,40 560,190 72,190" fill="${tint}"/>
+ <polygon points="0,0 72,40 72,190 0,400" fill="#100e0b"/><polygon points="632,0 560,40 560,190 632,400" fill="#100e0b"/>
+ <polygon points="72,190 560,190 632,400 0,400" fill="#13110d"/>
+ <path d="M180 190 L120 400 M316 190 L316 400 M452 190 L512 400 M40 260 H592" stroke="#1c1914" stroke-width="2"/>
+ <circle cx="${clk}" cy="96" r="20" fill="#14120e" stroke="#2c271f" stroke-width="3"/><path d="M${clk} 96 v-12 M${clk} 96 h9" stroke="#3b342a" stroke-width="2"/>
+ <rect x="296" y="40" width="40" height="6" fill="#3b342a"/><polygon points="316,46 120,400 512,400" fill="url(#cone)"/>
+ ${figure(S.desks[c*2],c*2,190)}${figure(S.desks[c*2+1],c*2+1,442)}
+ </svg><div class="noise"></div><span class="ctag">CAM ${pad(c+1)} · ${mini?'Room':'Work room'} ${room(c)}</span><span class="rec"><i></i>REC</span>${mini?'':'<span class="ts"></span>'}</div>`;
+}
+function feedArea(){
+ if(!multi)return feed(cam);
+ let h='';for(let c=page*PER;c<page*PER+PER;c++)h+=c<S.cams?feed(c,1):'<div class="feed mini none">No camera</div>';
+ return `<div class="quad">${h}</div>`;
+}
+function strip(){
+ const n=S.cams,pages=Math.ceil(n/PER),from=page*PER,to=Math.min(n,from+PER),paged=n>PER;
+ let b='';for(let c=from;c<to;c++)b+=`<button class="btn cbtn ${c===cam&&!multi?'on':''}" data-a="cam" data-v="${c}" data-ca="${c}"><span class="row"><span>CAM ${pad(c+1)}</span><i class="dot"></i></span><small>Room ${room(c)} · ${staffOn(c)}</small></button>`;
+ const arr=d=>`<button class="btn arr" data-a="page" data-v="${d}" data-arr="${d}" ${(d<0?page===0:page===pages-1)?'disabled':''} aria-label="${d<0?'Previous':'Next'} cameras">${d<0?'‹':'›'}<i class="dot"></i></button>`;
+ return `<div class="strip ${paged?'paged':''}" style="--n:${paged?PER:to-from}">${paged?arr(-1):''}${b}${paged?arr(1):''}</div>
+ <div class="cap"><span>${n===1?'1 camera':`Cameras ${from+1}–${to} of ${n}`} · keys 1–9, [ ]</span>${n>1?`<button class="vbtn" data-a="multi">${multi?'Single view':'2×2 view'}</button>`:''}</div>`;
+}
+function panel(e,gallery){
+ if(!e)return `<div class="empty">Click an employee on the feed to inspect them.</div>`;
+ const ci=gallery?1:camOf(e),live=!gallery&&tab==='cam'&&(multi?Math.floor(ci/PER)===page:ci===cam);
+ const head=`<div class="lbl">Desk ${gallery?2:S.desks.indexOf(e)+1} · ${ROLES[e.role].n}</div><div class="vt" style="font-size:32px;line-height:1">${esc(e.name)}</div>`;
+ const camRow=gallery?'':`<div class="kv"><span>Camera</span>${live?`<b>CAM ${pad(ci+1)} · live</b>`:`<button class="vbtn" data-a="gocam" data-v="${ci}">Go to CAM ${pad(ci+1)}</button>`}</div>`;
+ if(!e.alive)return `<div class="card dead" id="${gallery?'':'who-panel'}">${head}${camRow}<p style="font-size:16px;margin:8px 0 0">No longer employed. Hire from the Employees tab to fill the desk.</p></div>`;
+ const st=e.fx==='tased'?'<span class="tag blood">Motivated</span>':e.fx==='drugged'?'<span class="tag pill">Supplemented</span>':'<span class="tag">Working</span>';
+ return `<div class="card ${mcls(e.mental)==='crit'?'crit':''}" data-card="${e.id}" id="${gallery?'':'who-panel'}">${head}<div style="margin:10px 0">${st}</div>
+ <div class="kv"><span>Mental health</span><b data-mv="${e.id}">${Math.ceil(e.mental)}</b></div><div class="bar ${mcls(e.mental)}" data-m="${e.id}"><i style="width:${e.mental}%"></i></div>
+ <div class="kv"><span>Output</span><b data-o="${e.id}" style="color:var(--bile)">+$${(S?out(e):3).toFixed(1)}/s</b></div>
+ ${camRow}<div class="kv"><span>Heart rate</span><b style="color:var(--ash)">Sensor locked · M2</b></div></div>
+ <div class="acts">
+ <button class="btn danger" data-a="tase" data-v="${e.id}"><span class="row"><span>Motivate · taser lv 1</span><span>Free</span></span><small><span class="act">+80% output 10s</span> · −${TASE.m} mental · +${TASE.s}% suspicion</small></button>
+ <button class="btn pill" data-a="drug" data-v="${e.id}" data-cost="${DRUG.c}"><span class="row"><span>Supplement · lv 1</span><span class="price">$${DRUG.c}</span></span><small><span class="act">+50% output 20s</span> · −${DRUG.m} mental · +${DRUG.s}% suspicion</small></button>
+ <button class="btn locked" disabled><span class="row"><span>Terminate contract</span><span>M2</span></span></button></div>`;
+}
+function camView(){const e=sel&&find(sel);return `<div class="cols"><div>${feedArea()}${strip()}</div><div class="side">${panel(e)}</div></div>`}
+function empView(){
+ const n=alive().length,free=freeDesk()>=0;
+ const rows=S.desks.map((e,i)=>{const c=`CAM ${pad(Math.floor(i/2)+1)}`;return !e?`<tr class="vac"><td>${i+1}</td><td colspan="2">Vacant</td><td>${c}</td><td colspan="3"></td></tr>`:
+  `<tr class="${e.alive?'':'dead'}"><td>${i+1}</td><td>${esc(e.name)}</td><td>${ROLES[e.role].n}</td><td>${c}</td><td><div class="mini"><div class="bar ${mcls(e.mental)}" data-m="${e.id}"><i style="width:${e.mental}%"></i></div></div></td><td class="n" data-o="${e.id}">${e.alive?'+$'+out(e).toFixed(1):'—'}</td><td>${e.alive?`<button class="vbtn" data-a="view" data-v="${e.id}">View</button>`:'Deceased'}</td></tr>`}).join('');
+ return `<div class="cols"><div><h3 class="vt" style="font-size:32px;margin:0 0 12px">Staff register</h3><div class="tbl"><table><thead><tr><th>Desk</th><th>Name</th><th>Role</th><th>Cam</th><th>Mental</th><th style="text-align:right">$/s</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>
+ <div class="side"><div class="card"><div class="lbl">Desks in use</div><div class="vt" style="font-size:36px;line-height:1">${n} / ${S.desks.length}</div><p style="font-size:16px;color:var(--ash);margin:8px 0 0">${free?'Each camera covers 2 desks. A desk with a deceased employee can be refilled.':'All desks occupied. Add a room to get more.'}</p></div>
+ ${Object.entries(ROLES).map(([k,r])=>`<button class="btn buy" data-a="hire" data-v="${k}" data-cost="${hireCost(k)}" ${free?'':'disabled'}><span class="row"><span>Hire ${r.n.toLowerCase()}</span><span class="price">${fmt(hireCost(k))}</span></span><small><span class="act">+$${r.base}/s base</span> · ${r.bonus}</small></button>`).join('')}
+ <button class="btn locked" disabled><span class="row"><span>Manager, communication, maintenance, henchman</span><span>M2</span></span></button></div></div>`;
+}
+function dipView(){
+ const c=bribeCost();
+ return `<div class="cols"><div class="card" style="padding:24px"><div class="lbl">Suspicion</div><div class="vt big" id="bigs">0%</div>
+ <div class="gauge" id="bigg" style="height:40px;margin-top:16px"><i></i></div><div class="scale"><span>0 calm</span><span>50 watched</span><span>75 critical</span><span>100 arrest</span></div>
+ <p style="font-size:16px;color:var(--ash);margin:24px 0 0">Every motivation raises suspicion. Donations lower it. Prices rise 35% after each one.</p></div>
+ <div class="side"><button class="btn buy" data-a="bribe" data-cost="${c}"><span class="row"><span>Donate to the precinct</span><span class="price">${fmt(c)}</span></span><small><span class="act">−${BRIBE.s}% suspicion</span> · next donation costs more</small></button>
+ <button class="btn locked" disabled><span class="row"><span>Fund the mayor's campaign</span><span>M2</span></span><small>Larger reduction, larger price</small></button></div></div>`;
+}
+function render(){
+ S.dirty=false;const t0=view.querySelector('.tbl'),st=t0?t0.scrollTop:0;
+ document.querySelectorAll('#tabs .tab[data-v]').forEach(t=>t.classList.toggle('on',t.dataset.v===tab));
+ view.innerHTML=tab==='cam'?camView():tab==='emp'?empView():dipView();
+ const t1=view.querySelector('.tbl');if(t1)t1.scrollTop=st;
+ $('#ncam').textContent=S.cams;update();
+}
+function update(){
+ const r=rate();$('#money').textContent=fmt(S.money);$('#rate').textContent='+$'+r.toFixed(1)+'/s';
+ const sv=Math.round(S.susp),sl=lvl(S.susp,50,75);
+ $('#sg').className='gauge '+sl;$('#sfill').style.width=S.susp+'%';$('#sval').textContent=sv+'%';os.classList.toggle('alarm',sl==='crit');
+ const m=480+Math.floor(S.t),hh=pad(Math.floor(m/60)%24),mm=pad(m%60);
+ $('#clock').textContent=hh+':'+mm;
+ view.querySelectorAll('.ts').forEach(x=>x.textContent='Day 1 · '+hh+':'+mm+':'+pad(Math.floor(S.t*60)%60));
+ const bg=$('#bigg');if(bg){bg.className='gauge '+sl;bg.firstChild.style.width=S.susp+'%';$('#bigs').textContent=sv+'%';$('#bigs').style.color=sl==='crit'?'var(--blood)':sl?'var(--rust)':'var(--bone)'}
+ const cc=critCams(),from=page*PER,to=Math.min(S.cams,from+PER);
+ view.querySelectorAll('[data-ca]').forEach(b=>b.classList.toggle('alert',cc.includes(+b.dataset.ca)));
+ view.querySelectorAll('[data-arr]').forEach(b=>b.classList.toggle('alert',+b.dataset.arr<0?cc.some(c=>c<from):cc.some(c=>c>=to)));
+ view.querySelectorAll('[data-m]').forEach(b=>{const e=find(+b.dataset.m);if(!e)return;b.className='bar '+mcls(e.mental);b.firstChild.style.width=e.mental+'%'});
+ view.querySelectorAll('[data-mv]').forEach(b=>{const e=find(+b.dataset.mv);if(e)b.textContent=Math.ceil(e.mental)});
+ view.querySelectorAll('[data-o]').forEach(b=>{const e=find(+b.dataset.o);if(e&&e.alive)b.textContent='+$'+out(e).toFixed(1)+(b.tagName==='B'?'/s':'')});
+ view.querySelectorAll('[data-card]').forEach(b=>{const e=find(+b.dataset.card);if(e)b.classList.toggle('crit',e.mental<=25)});
+ view.querySelectorAll('[data-cost]').forEach(b=>{if(b.dataset.a==='hire'&&freeDesk()<0)return;b.disabled=S.money<+b.dataset.cost||!!S.over});
+}
+function tick(dt){
+ if(S.over||paused)return;dt*=speed;S.t+=dt;const r=rate();S.money+=r*dt;S.earned+=r*dt;
+ for(const e of alive()){
+  e.mental-=0.12*dt*(e.boost>0?2:1);
+  if(e.boost>0){e.boost-=dt;if(e.boost<=0){e.boost=0;e.fx='';S.dirty=true}}
+  if(e.mental<=25&&!e.warned){e.warned=true;toast(`${e.name} (CAM ${pad(camOf(e)+1)}): mental health critical.`,'crit');S.dirty=true}
+  if(e.mental>25)e.warned=false;
+  if(e.mental<=0)die(e);
+ }
+ if(!alive().length&&S.desks.some(Boolean)&&S.money<Math.min(hireCost('intern'),hireCost('acct')))gameOver('bankrupt');
+}
+let last=performance.now();
+setInterval(()=>{const n=performance.now();tick((n-last)/1000);last=n;if(S.dirty)render();else update()},200);
+
+os.addEventListener('click',ev=>{
+ const b=ev.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,v=b.dataset.v;
+ if(a==='tab'){tab=v;render()}else if(a==='sel'){sel=+v;render()}
+ else if(a==='cam'||a==='focus'||a==='gocam')goCam(+v);
+ else if(a==='page'){page=Math.max(0,Math.min(Math.ceil(S.cams/PER)-1,page+ +v));if(!multi)cam=page*PER;render()}
+ else if(a==='multi'){multi=!multi;page=Math.floor(cam/PER);render()}
+ else if(a==='tase'||a==='drug')act(a,+v);else if(a==='hire')hire(v);else if(a==='bribe')bribe();
+ else if(a==='view'){sel=+v;goCam(camOf(find(+v)))}
+ else if(a==='restart')start('fresh');
+});
+os.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target.classList.contains('who')){ev.preventDefault();sel=+ev.target.dataset.v;render()}});
+document.addEventListener('keydown',ev=>{
+ if(ev.ctrlKey||ev.metaKey||ev.altKey||!S||S.over)return;
+ if(/^[1-9]$/.test(ev.key)&&+ev.key<=S.cams)goCam(+ev.key-1);
+ else if(ev.key==='[')goCam((cam-1+S.cams)%S.cams);
+ else if(ev.key===']')goCam((cam+1)%S.cams);
+});
+
+/* ---------- test toolbar ---------- */
+$('#gov').innerHTML='<i></i>'.repeat(12);
+const scr=$('#screen'),mw=$('#mwrap');let zoom='fit';
+const fit=()=>{const s=zoom==='fit'?scr.clientWidth/1024:1;os.style.transform=`scale(${s})`;$('#scl').textContent=`Canvas 1024×768 · shown at ${Math.round(s*100)}%`};
+const ro=new ResizeObserver(fit);ro.observe(scr);
+$('#tools').addEventListener('click',ev=>{
+ const b=ev.target.closest('button');if(!b)return;
+ if(b.dataset.t){const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);const t=b.dataset.t;
+  if(t==='grid')os.classList.toggle('g-on',on);if(t==='safe')os.classList.toggle('s-on',on);if(t==='crt')os.classList.toggle('crt-off',!on)}
+ if(b.dataset.c)setCams(S.cams+ +b.dataset.c);
+ if(b.id==='spd'){speed=speed===1?5:1;b.textContent='Speed '+speed+'×'}
+ if(b.id==='pause'){paused=!paused;b.setAttribute('aria-pressed',paused)}
+ if(b.dataset.f==='susp'){S.susp=88;S.warnS=false;suspCheck();update()}
+ if(b.dataset.f==='mental'){const e=alive()[0];if(e){e.mental=20;e.warned=false;sel=e.id;goCam(camOf(e))}else toast('No living staff to test on. Hire first.','warn')}
+ if(b.dataset.f==='over')gameOver('arrested');
+ if(b.dataset.p)start(b.dataset.p);
+ if(b.dataset.z){zoom=b.dataset.z;document.querySelectorAll('[data-z]').forEach(z=>z.setAttribute('aria-pressed',z===b));mw.classList.toggle('native',zoom!=='fit');fit()}
+});
+
+/* ---------- spec page content ---------- */
+const TOK=[['void','#0b0908','Desktop and view background','Text'],['panel','#15120e','Top bar, cards, toasts','Large empty areas lighter than this'],['panel2','#1f1a14','Buttons, empty bar tracks','Text'],['line','#3b342a','2px strokes, idle borders','Anything that must be read'],['bone','#ddd3ba','Primary text, active tab, full gauges','Replacing with pure white'],['ash','#8f8674','Labels, secondary text at 16px or more','Values the player acts on'],['bile','#9cc23a','Money, income, hire and buy actions, focus ring','Anything bad for the player'],['rust','#d9822b','Warning: suspicion 50–74, mental 26–50','Decoration'],['blood','#d11a22','Suspicion, critical states, camera alerts, motivation, prices you cannot pay, REC','Decoration, headings, success'],['pill','#4fb8b0','Drugs and their effect on staff','Money or safety']];
+$('#tok').innerHTML=TOK.map(t=>`<tr><td><span class="sw" style="background:${t[1]}"></span></td><td class="mono">--${t[0]}</td><td class="mono">${t[1]}</td><td>${t[2]}</td><td style="color:var(--ash)">${t[3]}</td></tr>`).join('');
+const TS=[['Figure · VT323 36','vt','font-size:36px;color:var(--bile)','$12,480'],['Title · VT323 32','vt','font-size:32px','L. Brandt'],['Body · Plex Mono 18','','font-size:18px','Motivate · taser lv 1'],['Label · Plex Mono 16 / 600','','font-size:16px;font-weight:600;color:var(--ash)','Mental health'],['Display · VT323 96 / 120','vt','font-size:72px;line-height:.9;color:var(--blood)','ARRESTED']];
+$('#tscale').innerHTML=TS.map(t=>`<div class="tsample"><span>${t[0]}</span><span class="${t[1]}" style="${t[2]}">${t[3]}</span></div>`).join('');
+const g=(t,body,note,cls)=>`<div class="gi ${cls||''}"><h3>${t}</h3>${body}<p class="note">${note}</p></div>`;
+const sample=(n,r,m,fx)=>({id:0,name:n,role:r,mental:m,boost:0,mul:1,fx:fx||'',alive:m>0});
+const scam=n=>`<button class="btn cbtn ${n===5?'on':''} ${n===7?'alert':''}"><span class="row"><span>CAM ${pad(n)}</span><i class="dot"></i></span><small>Room ${String.fromCharCode(65+Math.floor((n-1)/2))} · 2</small></button>`;
+$('#gal').innerHTML=[
+ g('Camera switcher · 10 cameras, page 2',`<div class="scroll"><div style="width:632px"><div class="strip paged" style="--n:4;margin:0"><button class="btn arr">‹<i class="dot"></i></button>${[5,6,7,8].map(scam).join('')}<button class="btn arr alert">›<i class="dot"></i></button></div><div class="cap"><span>Cameras 5–8 of 10 · keys 1–9, [ ]</span><span class="vbtn" style="display:inline-flex;align-items:center">2×2 view</span></div></div></div>`,'Shown at canvas size: 632px, the width of the feed above it. The second line is the room and the number of living staff on that camera. The active camera is inverted. CAM 07 has a critical employee, so it carries a blinking blood dot and border. The › arrow has a dot because another alert sits on a later page.','full'),
+ g('Buttons',`<div class="stackv"><button class="btn danger"><span class="row"><span>Motivate · taser lv 1</span><span>Free</span></span><small><span class="act">+80% output 10s</span> · −14 mental · +7% suspicion</small></button><button class="btn pill is-hover"><span class="row"><span>Supplement · lv 1 (hover)</span><span class="price">$45</span></span><small><span class="act">+50% output 20s</span> · −9 mental</small></button><button class="btn buy is-press"><span class="row"><span>Hire intern (pressed)</span><span class="price">$274</span></span></button><button class="btn buy is-focus"><span class="row"><span>Hire accountant (focus)</span><span class="price">$439</span></span></button><button class="btn buy" disabled><span class="row"><span>Donate to the precinct</span><span class="price">$456</span></span><small><span class="act">−25% suspicion</span></small></button><button class="btn locked" disabled><span class="row"><span>Terminate contract</span><span>M2</span></span></button></div>`,'Min 48px tall, full width of the side column. Label left, price right, consequences on the second line. Border colour names the category: blood motivates, pill drugs, bile spends.'),
+ g('Gauges',`<div class="stackv"><div class="kv"><span>Calm · 30%</span></div><div class="gauge"><i style="width:30%"></i></div><div class="kv"><span>Watched · 62%</span></div><div class="gauge warn"><i style="width:62%"></i></div><div class="kv"><span>Critical · 88%</span></div><div class="gauge crit"><i style="width:88%"></i></div><div class="kv"><span>Mental health 72 / 40 / 18</span></div><div class="bar"><i style="width:72%"></i></div><div class="bar warn"><i style="width:40%"></i></div><div class="bar crit"><i style="width:18%"></i></div></div>`,'Suspicion is a 20-segment gauge, 5% per segment. Mental health is a continuous bar. Both always show the number beside them.'),
+ g('Treasury readout',`<div style="display:flex;align-items:center;gap:10px"><span class="lbl">Treasury</span><b class="money">$12,480</b><span style="font-size:16px;color:var(--bile)">+$14.2/s</span></div>`,'Top bar only. Updates at least 5 times a second so income is felt; never animate a count-up longer than 200ms.'),
+ g('Tabs',`<div style="display:flex;gap:4px;flex-wrap:wrap;border-bottom:2px solid var(--bone)"><span class="tab on">Cameras</span><span class="tab">Employees</span><span class="tab locked">Mail <em>M2</em></span></div>`,'Active tab is inverted and joins the 2px bone rule. Locked tabs stay in place so the player sees what is coming.'),
+ g('Employee card · stable',panel(sample('D. Varga','intern',72),1).replace(/<div class="acts">[\s\S]*$/,''),'Name in VT323, desk and role above. Status tag, mental health, output, camera, heart-rate slot. Off-camera, the camera row becomes a Go to CAM button.'),
+ g('Employee card · critical and deceased',`<div class="stackv">${panel(sample('L. Brandt','intern',18,'drugged'),1).replace(/<div class="acts">[\s\S]*$/,'')}${panel(sample('S. Ilić','acct',0),1)}</div>`,'Critical: blood border and blinking bar. Deceased: greyscale, no actions, a line telling the player how to fill the desk.'),
+ g('Toasts',`<div class="stackv"><div class="toast info"><b>Hired</b>T. Haas joined as intern at desk 4, CAM 02.</div><div class="toast warn"><b>Warning</b>Suspicion above 50%.</div><div class="toast crit"><b>Critical</b>M. Okafor (CAM 07): mental health critical.</div></div>`,'320px, top right, max three, 4 seconds. Head word in the state colour, message in plain bone. Any toast about a person names their camera.'),
+ g('Camera labels',`<div style="position:relative;height:120px;background:#13110d;border:2px solid var(--line);font:600 16px 'IBM Plex Mono'"><span style="position:absolute;left:10px;top:10px;background:rgba(11,9,8,.75);padding:2px 8px">CAM 01 · Work room A</span><span style="position:absolute;right:10px;top:10px;color:var(--blood);background:rgba(11,9,8,.75);padding:2px 8px">● REC</span><span style="position:absolute;left:10px;bottom:10px;color:var(--ash);background:rgba(11,9,8,.75);padding:2px 8px">Day 1 · 10:52:14</span></div>`,'Camera name top left, REC top right blinking at 1Hz, timestamp bottom left. Each sits on a 75% void plate so it reads over any scene. Mini feeds drop the timestamp and the names under desks.')
+].join('');
+start('mid');
+}
+</script>
+</body>
+</html>
