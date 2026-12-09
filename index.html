@@ -260,7 +260,7 @@ ol.flow{margin:0;padding-left:22px}ol.flow li{margin-bottom:10px;max-width:68ch}
 <p class="intro">Each camera feed is rendered by Unreal from a CCTV camera in the office scene and shown in the computer's UMG widget. The UI kit owns the slot it sits in and everything drawn on top of it, never the picture itself. In the test screen above, the feed is a stand-in drawing; switch Camera feed to Viewport slot to see what the engine fills and where the trace targets are.</p>
 <div class="layers">
 <div><b>Layer 3</b><span><h3>Fixed HUD<span class="own">UI · UMG</span></h3><p>CAM name, REC, timestamp, NO SIGNAL. Anchored to the slot corners, never moves with the scene.</p></span></div>
-<div><b>Layer 2</b><span><h3>Projected HUD<span class="own">UI · UMG canvas</span></h3><p>Selection brackets and name tags. Placed every frame by projecting each employee's bounds and head through the capture camera into slot pixels.</p></span></div>
+<div><b>Layer 2</b><span><h3>Projected HUD<span class="own">UI · UMG canvas</span></h3><p>Selection brackets and name tags. Placed every frame by projecting each employee's bounds and head through the capture camera into slot pixels. Name tags sit just above the head, clear of the corner plates.</p></span></div>
 <div><b>Layer 1</b><span><h3>Feed material<span class="own">Engine · UI-domain material</span></h3><p>MI_CCTVFeed on the slot's UMG Image: grain, scanlines, desaturation, the 150ms static burst on switch. This is the CCTV look; the monitor's CRT shader is a separate pass over the whole screen.</p></span></div>
 <div><b>Layer 0</b><span><h3>Render target<span class="own">Engine · SceneCapture2D</span></h3><p>The 3D office seen from the CCTV camera, written into the slot's TextureRenderTarget2D.</p></span></div>
 </div>
@@ -525,7 +525,7 @@ function hud(c){
  [0,1].forEach(k=>{const i=c*2+k,e=S.desks[i],cx=DX[k];
   if(e&&sel===e.id)h+=`<div class="brk ${e.alive&&e.mental<=25?'crit':''}" style="left:${((cx-60)/6.32).toFixed(2)}%;top:44%;width:${(120/6.32).toFixed(2)}%;height:31%"></div>`;
   const cl=!e?'vac':!e.alive?'dead':e.mental<=25?'crit':'';
-  h+=`<span class="nt ${cl}" style="left:${(cx/6.32).toFixed(2)}%;top:93%">${e?esc(e.name):'Desk '+(i+1)+' · vacant'}</span>`;
+  h+=`<span class="nt ${cl}" style="left:${(cx/6.32).toFixed(2)}%;top:39%">${e?esc(e.name):'Desk '+(i+1)+' · vacant'}</span>`;
  });
  return `<div class="hud">${h}</div>`;
 }
@@ -566,7 +566,7 @@ function panel(e,gallery){
  return `<div class="card ${mcls(e.mental)==='crit'?'crit':''}" data-card="${e.id}" id="${gallery?'':'who-panel'}">${head}<div style="margin:10px 0">${st}</div>
  <div class="kv"><span>Mental health</span><b data-mv="${e.id}">${Math.ceil(e.mental)}</b></div><div class="bar ${mcls(e.mental)}" data-m="${e.id}"><i style="width:${e.mental}%"></i></div>
  <div class="kv"><span>Output</span><b data-o="${e.id}" style="color:var(--bile)">+$${(S?out(e):3).toFixed(1)}/s</b></div>
- ${camRow}<div class="kv"><span>Heart rate</span><b style="color:var(--ash)">Sensor locked · M2</b></div></div>
+ ${camRow}<div class="kv"><span>Heart rate</span><b style="color:var(--ash)">Locked · M2</b></div></div>
  <div class="acts">
  <button class="btn danger" data-a="tase" data-v="${e.id}"><span class="row"><span>Motivate · taser lv 1</span><span>Free</span></span><small><span class="act">+80% output 10s</span> · −${TASE.m} mental · +${TASE.s}% suspicion</small></button>
  <button class="btn pill" data-a="drug" data-v="${e.id}" data-cost="${DRUG.c}"><span class="row"><span>Supplement · lv 1</span><span class="price">$${DRUG.c}</span></span><small><span class="act">+50% output 20s</span> · −${DRUG.m} mental · +${DRUG.s}% suspicion</small></button>
