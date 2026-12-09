@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Deathktop OS UI kit</title>
-<meta name="claude:search" content="UI kit and style guide for the in-game office computer of a dark management game. It lists canvas, grid, colour, type, component, feedback and copy rules, and includes a playable 1024 by 768 test screen with a scalable number of camera feeds, an employee manager and a diplomacy tab. Dark CRT look, like a grim retro operating system on a boss's desk.">
+<meta name="claude:search" content="UI kit and style guide for the in-game office computer of a dark management game. It lists canvas, grid, colour, type, component, feedback and copy rules, and includes a playable 1024 by 768 test screen with a scalable number of camera feeds standing in for 3D engine viewports, an employee manager and a diplomacy tab. Dark CRT look, like a grim retro operating system on a boss's desk.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=VT323&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -90,11 +90,12 @@ html{scroll-padding-top:72px}
 <header class="band hero">
 <div class="wrap">
 <h1>Deathktop OS UI kit</h1>
-<p class="lead">Every rule for the boss's computer, and a working 1024×768 screen to test them on. Click employees on the camera feed, motivate them, hire, bribe and lose. Add cameras with − and + to test the switcher at any count.</p>
+<p class="lead">Every rule for the boss's computer, and a working 1024×768 screen to test them on. Click employees on the camera feed, motivate them, hire, bribe and lose. Add cameras with − and + to test the switcher at any count. The feed is a stand-in drawing; in the game it is a live 3D scene capture, and Viewport slot shows what the engine fills.</p>
 <div class="tools" id="tools">
  <div class="grp"><span>Overlays</span><button class="pb" data-t="grid" aria-pressed="false">12-col grid</button><button class="pb" data-t="safe" aria-pressed="false">Safe area</button><button class="pb" data-t="crt" aria-pressed="true">CRT shader</button></div>
  <div class="grp"><span>Simulation</span><button class="pb" id="spd">Speed 1×</button><button class="pb" id="pause" aria-pressed="false">Pause</button></div>
- <div class="grp"><span>Force state</span><button class="pb red" data-f="susp">Suspicion 88%</button><button class="pb red" data-f="mental">Mental 20</button><button class="pb red" data-f="over">Game over</button></div>
+ <div class="grp"><span>Force state</span><button class="pb red" data-f="susp">Suspicion 88%</button><button class="pb red" data-f="mental">Mental 20</button><button class="pb red" data-f="over">Game over</button><button class="pb red" data-f="nosig">No signal</button></div>
+ <div class="grp"><span>Camera feed</span><button class="pb" data-fm="stand" aria-pressed="true">Stand-in render</button><button class="pb" data-fm="slot" aria-pressed="false">Viewport slot</button></div>
  <div class="grp"><span>Cameras</span><button class="pb" data-c="-1" aria-label="Remove a camera">−</button><b id="ncam" style="min-width:2ch;text-align:center">2</b><button class="pb" data-c="1" aria-label="Add a camera">+</button></div>
  <div class="grp"><span>Start</span><button class="pb" data-p="mid">Mid-game</button><button class="pb" data-p="late">Late game · 10 cams</button><button class="pb" data-p="fresh">Fresh start</button></div>
  <div class="grp"><span>Zoom</span><button class="pb" data-z="fit" aria-pressed="true">Fit</button><button class="pb" data-z="1" aria-pressed="false">100%</button></div>
@@ -143,7 +144,7 @@ html{scroll-padding-top:72px}
 .os .noise{position:absolute;inset:0;pointer-events:none;opacity:.5;background:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 2px,transparent 2px 4px),repeating-linear-gradient(90deg,rgba(0,0,0,.25) 0 1px,transparent 1px 5px);animation:noise .5s steps(8) infinite}
 .os .ctag,.os .rec,.os .ts{position:absolute;font:600 16px 'IBM Plex Mono';background:rgba(11,9,8,.75);padding:2px 8px}
 .os .ctag{left:10px;top:10px}.os .rec{right:10px;top:10px;color:var(--blood)}.os .rec i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--blood);margin-right:6px;animation:rec 1s steps(2) infinite}
-.os .ts{left:10px;bottom:10px;color:var(--ash)}
+.os .ts{right:10px;bottom:10px;color:var(--ash)}
 .k .strip{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;margin-top:16px}
 .k .strip.paged{grid-template-columns:48px repeat(4,minmax(0,1fr)) 48px}
 .k .cbtn{min-height:56px;padding:8px 10px}.k .cbtn.on{background:var(--bone);color:var(--void);border-color:var(--bone)}.k .cbtn.on small{color:var(--void)}.k .cbtn.alert{border-color:var(--blood)}
@@ -154,6 +155,14 @@ html{scroll-padding-top:72px}
 .os .quad{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:632px;height:400px}
 .os .feed.mini{width:308px;height:192px;cursor:pointer}.os .feed.mini .nm{display:none}.os .feed.mini:hover{border-color:var(--bone)}
 .os .feed.alert{border-color:var(--blood)}.os .feed.none{display:grid;place-items:center;color:var(--ash);font-size:16px;border-style:dashed;cursor:default}
+.os .hud{position:absolute;inset:0;pointer-events:none}
+.os .brk{position:absolute;--c:var(--bone);background:linear-gradient(var(--c),var(--c)) 0 0/16px 3px,linear-gradient(var(--c),var(--c)) 0 0/3px 16px,linear-gradient(var(--c),var(--c)) 100% 0/16px 3px,linear-gradient(var(--c),var(--c)) 100% 0/3px 16px,linear-gradient(var(--c),var(--c)) 0 100%/16px 3px,linear-gradient(var(--c),var(--c)) 0 100%/3px 16px,linear-gradient(var(--c),var(--c)) 100% 100%/16px 3px,linear-gradient(var(--c),var(--c)) 100% 100%/3px 16px;background-repeat:no-repeat}
+.os .brk.crit{--c:var(--blood)}.os .mini .brk{--c:var(--bone);background-size:8px 2px,2px 8px,8px 2px,2px 8px,8px 2px,2px 8px,8px 2px,2px 8px}
+.os .nt{position:absolute;transform:translate(-50%,-50%);font:600 16px 'IBM Plex Mono',monospace;background:rgba(11,9,8,.75);padding:0 6px;white-space:nowrap}
+.os .nt.vac{color:#5b5346}.os .nt.dead{color:var(--ash)}.os .nt.crit{color:var(--blood)}.os .mini .nt{display:none}
+.os .feed.swap::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(221,211,186,.25) 0 2px,#050404 2px 4px);animation:swap .15s steps(3) forwards}
+@keyframes swap{to{opacity:0}}
+.os .nosig{position:absolute;inset:0;display:grid;place-items:center;font:48px/1 VT323,monospace;color:var(--ash);background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 2px,transparent 2px 4px),#0c0b09;animation:noise .4s steps(6) infinite}.os .mini .nosig{font-size:32px}
 .os .tbl{max-height:536px;overflow-y:auto;scrollbar-color:var(--line) transparent}.os .tbl th{position:sticky;top:0;background:var(--void);z-index:1}
 .os .who{cursor:pointer}.os .who:focus{outline:none}.os .who:focus-visible .hit{stroke:var(--bile);stroke-width:2}
 .os .who.tased{animation:shake .15s infinite}.os .who.tased .body{fill:#7a2a25}
@@ -211,7 +220,7 @@ table.spec{width:100%;border-collapse:collapse;margin-top:16px;font-size:15px}
 .ms h3 small{font:600 14px 'IBM Plex Sans';color:var(--ash);margin-left:8px}
 .ms ul{margin:0;padding-left:18px;color:var(--ash)}.ms li{margin-bottom:6px}
 </style>
-<nav class="nav scroll"><a href="#screen-grid">Screen and grid</a><a href="#cameras">Cameras at scale</a><a href="#colour">Colour</a><a href="#type">Type</a><a href="#components">Components</a><a href="#feedback">States and feedback</a><a href="#copy">Copy and tone</a><a href="#milestones">Milestone scope</a></nav>
+<nav class="nav scroll"><a href="#screen-grid">Screen and grid</a><a href="#viewport">Camera viewport</a><a href="#cameras">Cameras at scale</a><a href="#colour">Colour</a><a href="#type">Type</a><a href="#components">Components</a><a href="#feedback">States and feedback</a><a href="#copy">Copy and tone</a><a href="#milestones">Milestone scope</a></nav>
 
 <section class="band sec" id="screen-grid"><div class="wrap">
 <h2>Design at 1024×768, test through the shader</h2>
@@ -231,11 +240,62 @@ table.spec{width:100%;border-collapse:collapse;margin-top:16px;font-size:15px}
 <tr><td>Top bar</td><td class="nw mono">y 0–56</td><td>Brand, treasury, income per second, suspicion gauge, clock. Visible on every tab.</td></tr>
 <tr><td>Tab bar</td><td class="nw mono">y 56–104</td><td>Cameras, Employees, Diplomacy; later Upgrades and Mail. Tabs are 40px tall.</td></tr>
 <tr><td>View</td><td class="nw mono">y 104–768</td><td>Padding 24 top, 32 sides and bottom: a 960×608 working area.</td></tr>
-<tr><td>Main column</td><td class="nw mono">cols 1–8, 632px</td><td>Camera feed (632×400), tables, the big suspicion gauge.</td></tr>
+<tr><td>Main column</td><td class="nw mono">cols 1–8, 632px</td><td>Camera viewport slot (632×400, filled by the engine), tables, the big suspicion gauge.</td></tr>
 <tr><td>Side column</td><td class="nw mono">cols 9–12, 304px</td><td>Selected employee, actions, hiring, diplomacy options.</td></tr>
 <tr><td>Toasts</td><td class="nw mono">right 32, top 120</td><td>320px wide, at most 3 stacked, newest at the bottom, 4s each.</td></tr>
 </tbody></table></div>
 </div>
+</div></section>
+
+<style>
+.layers{display:flex;flex-direction:column;gap:6px;margin-top:24px}
+.layers div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:start;padding:14px 16px;border:1px solid var(--line);background:var(--panel)}
+.layers b{white-space:nowrap;font:28px/1 VT323,monospace;color:var(--bile)}.layers div:nth-child(3) b,.layers div:nth-child(4) b{color:var(--ash)}
+.layers h3{font-size:24px;margin:0 0 2px}.layers p{margin:0;color:var(--ash);font-size:15px}
+.layers .own{display:inline-block;font:600 12px/1 'IBM Plex Sans',sans-serif;padding:4px 6px;border:1px solid var(--line);color:var(--bone);margin-left:8px;vertical-align:middle}
+ol.flow{margin:0;padding-left:22px}ol.flow li{margin-bottom:10px;max-width:68ch}
+</style>
+<section class="band sec" id="viewport"><div class="wrap">
+<h2>The feed is a 3D viewport; the UI only frames it</h2>
+<p class="intro">Each camera feed is rendered by Unreal from a CCTV camera in the office scene and shown in the computer's UMG widget. The UI kit owns the slot it sits in and everything drawn on top of it, never the picture itself. In the test screen above, the feed is a stand-in drawing; switch Camera feed to Viewport slot to see what the engine fills and where the trace targets are.</p>
+<div class="layers">
+<div><b>Layer 3</b><span><h3>Fixed HUD<span class="own">UI · UMG</span></h3><p>CAM name, REC, timestamp, NO SIGNAL. Anchored to the slot corners, never moves with the scene.</p></span></div>
+<div><b>Layer 2</b><span><h3>Projected HUD<span class="own">UI · UMG canvas</span></h3><p>Selection brackets and name tags. Placed every frame by projecting each employee's bounds and head through the capture camera into slot pixels.</p></span></div>
+<div><b>Layer 1</b><span><h3>Feed material<span class="own">Engine · UI-domain material</span></h3><p>MI_CCTVFeed on the slot's UMG Image: grain, scanlines, desaturation, the 150ms static burst on switch. This is the CCTV look; the monitor's CRT shader is a separate pass over the whole screen.</p></span></div>
+<div><b>Layer 0</b><span><h3>Render target<span class="own">Engine · SceneCapture2D</span></h3><p>The 3D office seen from the CCTV camera, written into the slot's TextureRenderTarget2D.</p></span></div>
+</div>
+<div class="two">
+<div>
+<h3>Rules</h3>
+<ul class="rules">
+<li><b>Render targets belong to slots, not cameras.</b> One 632×400 target for single view, four 308×192 targets for the 2×2 view. When the player switches camera, the slot's target is re-captured from the new camera. Memory stays the same at 2 cameras or 40.</li>
+<li><b>Texels match pixels.</b> Each target is the exact pixel size of its slot on the 1024×768 canvas, so nothing is scaled twice before the CRT pass.</li>
+<li><b>Capture on a timer, not every frame.</b> bCaptureEveryFrame and bCaptureOnMovement off; call CaptureScene at 15 fps in single view and 10 fps per feed in 2×2, staggered so two never capture on the same frame. The low rate also sells the CCTV look.</li>
+<li><b>Hidden cameras do not capture.</b> Feeds off screen, on another tab or behind the game-over screen stop their timer.</li>
+<li><b>The feed has its own post-process.</b> Captures use their own post settings and lighter show flags (no motion blur, no lens effects); the office's dark shader is not reused inside the feed.</li>
+<li><b>Nothing in the picture is a UI element.</b> Text in the 3D scene is set dressing only. Anything the player must read is drawn by layers 2 and 3 at 16px or more.</li>
+<li><b>Projected HUD stays in the slot and off the fixed plates.</b> Tags clamp to a 10px inset from the slot edge, slide clear of the CAM, REC and timestamp plates, and hide when their anchor is behind the camera or fully off frame.</li>
+</ul>
+</div>
+<div>
+<h3>From a click to an employee</h3>
+<ol class="flow">
+<li>The WidgetInteractionComponent reports the click position on the monitor's WidgetComponent (draw size 1024×768).</li>
+<li>The slot converts it to UV inside the feed image (0–1 on both axes) and ignores clicks on layer 3 plates.</li>
+<li>UV becomes a world ray from the capture's transform, field of view and the slot's aspect ratio.</li>
+<li>A line trace on a dedicated Employee channel returns the hit pawn; an empty hit clears nothing and plays a soft click.</li>
+<li>The selection drives layer 2 brackets and the side panel. Unreal may also draw a custom-depth outline inside the capture; the brackets stay as the readable signal.</li>
+</ol>
+</div>
+</div>
+<div class="scroll"><table class="spec stack">
+<thead><tr><th>Mode</th><th>Targets</th><th>Capture rate</th><th>HUD</th></tr></thead>
+<tbody>
+<tr><td>Single view</td><td class="nw mono">1 × 632×400</td><td class="nw">15 fps</td><td>Brackets, name tags, CAM, REC, timestamp</td></tr>
+<tr><td>2×2 view</td><td class="nw mono">4 × 308×192</td><td class="nw">10 fps each, staggered</td><td>Brackets, CAM, REC; no tags or timestamp (they would fall under 16px)</td></tr>
+<tr><td>Other tabs, game over</td><td class="nw mono">0</td><td class="nw">Stopped</td><td>None</td></tr>
+<tr><td>No signal</td><td class="nw mono">Slot kept, not captured</td><td class="nw">Stopped</td><td>CAM and NO SIGNAL only; clicks ignored</td></tr>
+</tbody></table></div>
 </div></section>
 
 <section class="band sec" id="cameras"><div class="wrap">
@@ -243,7 +303,7 @@ table.spec{width:100%;border-collapse:collapse;margin-top:16px;font-size:15px}
 <p class="intro">Building extensions add rooms, and each room brings its cameras, with no maximum. The camera UI is built for every count, from the 2 of the proof of concept to dozens late in a run. Test it with the Cameras − / + buttons or the late-game start above.</p>
 <div class="two">
 <ul class="rules">
-<li><b>One feed, one strip.</b> The feed is always 632×400 at the top of the main column, and the switcher strip always sits under it, whatever the count.</li>
+<li><b>One viewport, one strip.</b> The viewport slot is always 632×400 at the top of the main column, and the switcher strip always sits under it, whatever the count.</li>
 <li><b>1–4 cameras fill the strip</b> in equal widths. From 5 on, the strip pages in fours with 48px arrows at both ends. It never wraps to a second row and never shrinks its buttons.</li>
 <li><b>Names:</b> CAM plus a two-digit number in build order, then the room: CAM 07 · Work room D. Numbers are never reused or reordered when rooms are added.</li>
 <li><b>Alerts travel.</b> A camera showing a critical employee gets a blinking blood dot and border. If it is on another page, the arrow pointing to it carries the dot. The player never pages blind to find a crisis.</li>
@@ -251,7 +311,7 @@ table.spec{width:100%;border-collapse:collapse;margin-top:16px;font-size:15px}
 </ul>
 <ul class="rules">
 <li><b>2×2 view</b> shows the current page's four feeds at half size. Clicking a feed opens it; clicking an employee selects them without leaving the grid. Mini feeds drop the timestamp and desk names, which would fall under 16px.</li>
-<li><b>Render only what is on screen:</b> one feed in single view, at most four at half resolution in 2×2. Off-screen cameras do not render. This answers the proof of concept's risk of rendering performance with multiple cameras.</li>
+<li><b>Render only what is on screen:</b> one capture in single view, at most four smaller ones in 2×2, none for off-screen cameras (details in Camera viewport). This answers the proof of concept's risk of rendering performance with multiple cameras.</li>
 <li><b>Shortcuts:</b> keys 1–9 open cameras 1–9; [ and ] step through all of them.</li>
 <li><b>Lists scale with it.</b> The staff register scrolls inside its panel under a sticky header and gains a Cam column; it never pushes the side column or the top bar.</li>
 <li><b>Toasts about a person name their camera,</b> so the player knows where to look.</li>
@@ -356,7 +416,7 @@ table.spec{width:100%;border-collapse:collapse;margin-top:16px;font-size:15px}
 <section class="band" id="milestones"><div class="wrap">
 <h2>What the kit covers per milestone</h2>
 <div class="ms">
-<div class="now"><h3>Proof of concept<small>16/12/2026</small></h3><ul><li>Top bar with treasury and suspicion</li><li>Three tabs: Cameras, Employees, Diplomacy</li><li>Two cameras on one work room, clickable employees</li><li>Two roles (intern, accountant), up to four employees</li><li>Taser lv 1, supplement lv 1, precinct donation</li><li>Arrested and bankrupt game-over screens</li></ul></div>
+<div class="now"><h3>Proof of concept<small>16/12/2026</small></h3><ul><li>Top bar with treasury and suspicion</li><li>Three tabs: Cameras, Employees, Diplomacy</li><li>Two cameras on one work room: two SceneCapture2D feeds, employees picked by line trace</li><li>Two roles (intern, accountant), up to four employees</li><li>Taser lv 1, supplement lv 1, precinct donation</li><li>Arrested and bankrupt game-over screens</li></ul></div>
 <div><h3>Alpha<small>10/02/2027</small></h3><ul><li>Upgrades and Mail tabs unlocked</li><li>Camera strip paging and 2×2 view, a room and cameras per building extension</li><li>Six roles, slot purchase, terminate with confirmation</li><li>Tool tiers 2 and 3, camera lv 2, heart-rate readout on the feed</li><li>Mayor option, contract cards with accept and refuse</li><li>Victory screen for CEO of the World</li></ul></div>
 <div><h3>Beta<small>24/03/2027</small></h3><ul><li>Final pass on warnings and feedback timing</li><li>Main menu and pause menu in the same kit</li><li>One sound per action category</li><li>Readability check with all rooms and cameras unlocked</li></ul></div>
 </div>
@@ -371,7 +431,7 @@ const ROLES={intern:{n:'Intern',base:3,cost:100,bonus:'No bonus. Cheapest output
 const SUR=['Varga','Okafor','Brandt','Ilić','Moreau','Haas','Lind','Petrov','Duarte','Novak','Sato','Berg','Keane','Ruiz','Adeyemi','Kowal','Fischer','Rossi','Laine','Mbeki','Ortiz','Weiss','Dahl','Kaya'];
 const TASE={m:14,s:7,b:10,x:1.8}, DRUG={m:9,s:4,b:20,x:1.5,c:45}, BRIBE={s:25,c:250};
 const PER=4, MAXC=16;
-let S,uid=0,tab='cam',cam=0,page=0,multi=false,sel=null,speed=1,paused=false;
+let S,uid=0,tab='cam',cam=0,page=0,multi=false,sel=null,speed=1,paused=false,feedMode='stand',swapKey='';const noSig=new Set();
 const mk=(name,role,mental)=>({id:++uid,name,role,mental,boost:0,mul:1,fx:'',alive:true,warned:mental<=25});
 function newName(){
  const used=new Set(S.desks.filter(Boolean).map(e=>e.name));
@@ -450,32 +510,43 @@ function hire(r){
 function bribe(){const c=bribeCost();if(S.money<c||S.over)return;S.money-=c;S.bribes++;S.susp-=BRIBE.s;suspCheck();toast('Donation received. Suspicion −25%.','info','Precinct');render()}
 
 /* ---------- views ---------- */
+const DX=[190,442];
 function figure(e,i,cx){
+ if(feedMode==='slot')return e?`<g class="who" data-a="sel" data-v="${e.id}" tabindex="0" role="button" aria-label="Inspect ${esc(e.name)}"><rect class="hit" x="${cx-64}" y="172" width="128" height="132" fill="rgba(156,194,58,.06)" stroke="#9cc23a" stroke-width="2" stroke-dasharray="6 6"/></g>`:'';
  const desk=`<polygon points="${cx-92},290 ${cx+92},290 ${cx+108},314 ${cx-108},314" fill="#2c251c"/><rect x="${cx-108}" y="314" width="216" height="40" fill="#1d1813"/><rect x="${cx-98}" y="354" width="10" height="30" fill="#17130f"/><rect x="${cx+88}" y="354" width="10" height="30" fill="#17130f"/><rect x="${cx+14}" y="246" width="58" height="44" fill="#24201a" stroke="#3b342a" stroke-width="2"/>`;
- const tag=`<text class="nm" x="${cx}" y="378" text-anchor="middle" font-family="IBM Plex Mono" font-size="16" font-weight="600" fill="${e?(e.alive?'#ddd3ba':'#8f8674'):'#5b5346'}">${e?esc(e.name):'Desk '+(i+1)+' · vacant'}</text>`;
- if(!e)return `<g><path d="M${cx-30} 290 L${cx-26} 236 L${cx+26} 236 L${cx+30} 290Z" fill="#1a1612"/>${desk}${tag}</g>`;
- const on=sel===e.id;
+ if(!e)return `<g><path d="M${cx-30} 290 L${cx-26} 236 L${cx+26} 236 L${cx+30} 290Z" fill="#1a1612"/>${desk}</g>`;
  const body=e.alive?`<path class="body" d="M${cx-36} 292 L${cx-28} 236 Q${cx} 222 ${cx+28} 236 L${cx+36} 292Z" fill="#5f574a"/><circle cx="${cx-4}" cy="206" r="18" fill="#6e6656"/><circle class="eye" cx="${cx+4}" cy="204" r="3" fill="#2b261f"/><circle class="eye" cx="${cx+11}" cy="204" r="3" fill="#2b261f"/>`
   :`<path d="M${cx-36} 292 L${cx-20} 252 Q${cx+8} 240 ${cx+30} 266 L${cx+40} 292Z" fill="#3a352d"/><circle cx="${cx+26}" cy="274" r="17" fill="#433d34"/>`;
- const br=on?`<path d="M${cx-60} 176 h16 M${cx-60} 176 v16 M${cx+60} 176 h-16 M${cx+60} 176 v16 M${cx-60} 300 h16 M${cx-60} 300 v-16 M${cx+60} 300 h-16 M${cx+60} 300 v-16" stroke="#ddd3ba" stroke-width="3" fill="none"/>`:'';
- return `<g class="who ${e.fx}" data-a="sel" data-v="${e.id}" tabindex="0" role="button" aria-label="Inspect ${esc(e.name)}"><rect class="hit" x="${cx-64}" y="172" width="128" height="132" fill="transparent"/>${body}${br}</g>${desk}${tag}`;
+ return `<g class="who ${e.fx}" data-a="sel" data-v="${e.id}" tabindex="0" role="button" aria-label="Inspect ${esc(e.name)}"><rect class="hit" x="${cx-64}" y="172" width="128" height="132" fill="transparent"/>${body}</g>${desk}`;
 }
-function feed(c,mini){
- const tint=['#1b1813','#191612','#1c1812','#171511'][Math.floor(c/2)%4],clk=c%2?470:160;
- return `<div class="feed${mini?' mini':''}" data-ca="${c}"${mini?` data-a="focus" data-v="${c}"`:''}><svg viewBox="0 0 632 400" aria-label="Camera ${c+1} feed">
- <defs><radialGradient id="cone" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#d9c9a0" stop-opacity=".16"/><stop offset="1" stop-color="#d9c9a0" stop-opacity="0"/></radialGradient></defs>
+/* Layer 2: projected HUD. In engine these positions come from projecting each employee's bounds through the capture camera. */
+function hud(c){
+ let h='';
+ [0,1].forEach(k=>{const i=c*2+k,e=S.desks[i],cx=DX[k];
+  if(e&&sel===e.id)h+=`<div class="brk ${e.alive&&e.mental<=25?'crit':''}" style="left:${((cx-60)/6.32).toFixed(2)}%;top:44%;width:${(120/6.32).toFixed(2)}%;height:31%"></div>`;
+  const cl=!e?'vac':!e.alive?'dead':e.mental<=25?'crit':'';
+  h+=`<span class="nt ${cl}" style="left:${(cx/6.32).toFixed(2)}%;top:93%">${e?esc(e.name):'Desk '+(i+1)+' · vacant'}</span>`;
+ });
+ return `<div class="hud">${h}</div>`;
+}
+function feed(c,mini,sw){
+ const ns=noSig.has(c),tint=['#1b1813','#191612','#1c1812','#171511'][Math.floor(c/2)%4],clk=c%2?470:160;
+ const scene=feedMode==='slot'
+  ?`<defs><pattern id="hz" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="16" fill="#15120e"/></pattern></defs><rect width="632" height="400" fill="#0f0d0a"/><rect width="632" height="400" fill="url(#hz)"/>
+   <text class="nm" x="316" y="96" text-anchor="middle" font-family="IBM Plex Mono" font-size="16" font-weight="600" fill="#9cc23a">Engine viewport · SceneCapture2D</text><text class="nm" x="316" y="122" text-anchor="middle" font-family="IBM Plex Mono" font-size="16" fill="#8f8674">RT_FeedSlot · ${mini?'308×192 · 10 fps':'632×400 · 15 fps'} · dashed = trace targets</text>`
+  :`<defs><radialGradient id="cone" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#d9c9a0" stop-opacity=".16"/><stop offset="1" stop-color="#d9c9a0" stop-opacity="0"/></radialGradient></defs>
  <rect width="632" height="400" fill="#0c0b09"/><polygon points="72,40 560,40 560,190 72,190" fill="${tint}"/>
  <polygon points="0,0 72,40 72,190 0,400" fill="#100e0b"/><polygon points="632,0 560,40 560,190 632,400" fill="#100e0b"/>
  <polygon points="72,190 560,190 632,400 0,400" fill="#13110d"/>
  <path d="M180 190 L120 400 M316 190 L316 400 M452 190 L512 400 M40 260 H592" stroke="#1c1914" stroke-width="2"/>
  <circle cx="${clk}" cy="96" r="20" fill="#14120e" stroke="#2c271f" stroke-width="3"/><path d="M${clk} 96 v-12 M${clk} 96 h9" stroke="#3b342a" stroke-width="2"/>
- <rect x="296" y="40" width="40" height="6" fill="#3b342a"/><polygon points="316,46 120,400 512,400" fill="url(#cone)"/>
- ${figure(S.desks[c*2],c*2,190)}${figure(S.desks[c*2+1],c*2+1,442)}
- </svg><div class="noise"></div><span class="ctag">CAM ${pad(c+1)} · ${mini?'Room':'Work room'} ${room(c)}</span><span class="rec"><i></i>REC</span>${mini?'':'<span class="ts"></span>'}</div>`;
+ <rect x="296" y="40" width="40" height="6" fill="#3b342a"/><polygon points="316,46 120,400 512,400" fill="url(#cone)"/>`;
+ return `<div class="feed${mini?' mini':''}${sw?' swap':''}" data-ca="${c}"${mini?` data-a="focus" data-v="${c}"`:''}><svg viewBox="0 0 632 400" aria-label="Camera ${c+1} feed">${scene}${figure(S.desks[c*2],c*2,190)}${figure(S.desks[c*2+1],c*2+1,442)}</svg>${feedMode==='slot'?'':'<div class="noise"></div>'}${ns?'<div class="nosig">NO SIGNAL</div>':hud(c)}<span class="ctag">CAM ${pad(c+1)} · ${mini?'Room':'Work room'} ${room(c)}</span>${ns?'':'<span class="rec"><i></i>REC</span>'}${mini||ns?'':'<span class="ts"></span>'}</div>`;
 }
 function feedArea(){
- if(!multi)return feed(cam);
- let h='';for(let c=page*PER;c<page*PER+PER;c++)h+=c<S.cams?feed(c,1):'<div class="feed mini none">No camera</div>';
+ const key=(multi?'m':'s')+(multi?page:cam)+feedMode,sw=key!==swapKey;swapKey=key;
+ if(!multi)return feed(cam,0,sw);
+ let h='';for(let c=page*PER;c<page*PER+PER;c++)h+=c<S.cams?feed(c,1,sw):'<div class="feed mini none">No camera</div>';
  return `<div class="quad">${h}</div>`;
 }
 function strip(){
@@ -590,6 +661,8 @@ $('#tools').addEventListener('click',ev=>{
  if(b.dataset.f==='susp'){S.susp=88;S.warnS=false;suspCheck();update()}
  if(b.dataset.f==='mental'){const e=alive()[0];if(e){e.mental=20;e.warned=false;sel=e.id;goCam(camOf(e))}else toast('No living staff to test on. Hire first.','warn')}
  if(b.dataset.f==='over')gameOver('arrested');
+ if(b.dataset.f==='nosig'){noSig.has(cam)?noSig.delete(cam):noSig.add(cam);toast(`CAM ${pad(cam+1)} ${noSig.has(cam)?'lost its signal':'is back online'}.`,noSig.has(cam)?'warn':'info','Facilities');tab='cam';render()}
+ if(b.dataset.fm){feedMode=b.dataset.fm;document.querySelectorAll('[data-fm]').forEach(z=>z.setAttribute('aria-pressed',z===b));tab='cam';render()}
  if(b.dataset.p)start(b.dataset.p);
  if(b.dataset.z){zoom=b.dataset.z;document.querySelectorAll('[data-z]').forEach(z=>z.setAttribute('aria-pressed',z===b));mw.classList.toggle('native',zoom!=='fit');fit()}
 });
@@ -610,8 +683,9 @@ $('#gal').innerHTML=[
  g('Tabs',`<div style="display:flex;gap:4px;flex-wrap:wrap;border-bottom:2px solid var(--bone)"><span class="tab on">Cameras</span><span class="tab">Employees</span><span class="tab locked">Mail <em>M2</em></span></div>`,'Active tab is inverted and joins the 2px bone rule. Locked tabs stay in place so the player sees what is coming.'),
  g('Employee card · stable',panel(sample('D. Varga','intern',72),1).replace(/<div class="acts">[\s\S]*$/,''),'Name in VT323, desk and role above. Status tag, mental health, output, camera, heart-rate slot. Off-camera, the camera row becomes a Go to CAM button.'),
  g('Employee card · critical and deceased',`<div class="stackv">${panel(sample('L. Brandt','intern',18,'drugged'),1).replace(/<div class="acts">[\s\S]*$/,'')}${panel(sample('S. Ilić','acct',0),1)}</div>`,'Critical: blood border and blinking bar. Deceased: greyscale, no actions, a line telling the player how to fill the desk.'),
+ g('Viewport slot states',`<div class="stackv"><div style="position:relative;height:120px;border:2px solid var(--line);background:#13110d"><span style="position:absolute;left:10px;top:10px;font-weight:600;font-size:16px;background:rgba(11,9,8,.75);padding:2px 8px">Live</span><div style="position:absolute;left:38%;top:24%;width:24%;height:56%;--c:var(--bone);background:linear-gradient(var(--c),var(--c)) 0 0/12px 3px,linear-gradient(var(--c),var(--c)) 0 0/3px 12px,linear-gradient(var(--c),var(--c)) 100% 100%/12px 3px,linear-gradient(var(--c),var(--c)) 100% 100%/3px 12px;background-repeat:no-repeat"></div></div><div style="position:relative;height:120px;border:2px solid var(--line);background:repeating-linear-gradient(0deg,rgba(221,211,186,.25) 0 2px,#050404 2px 4px)"><span style="position:absolute;left:10px;top:10px;font-weight:600;font-size:16px;background:rgba(11,9,8,.75);padding:2px 8px">Switching · 150ms static</span></div><div style="position:relative;height:120px;border:2px solid var(--line);display:grid;place-items:center;font:48px VT323;color:var(--ash);background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 2px,transparent 2px 4px),#0c0b09">NO SIGNAL</div></div>`,'Live: render plus HUD. Switching: a 150ms static burst in the feed material hides the first, unlit frame of a new capture. No signal: no capture, no HUD, no clicks; REC goes off. Shown when a camera is destroyed, unpowered or not yet rendered.'),
  g('Toasts',`<div class="stackv"><div class="toast info"><b>Hired</b>T. Haas joined as intern at desk 4, CAM 02.</div><div class="toast warn"><b>Warning</b>Suspicion above 50%.</div><div class="toast crit"><b>Critical</b>M. Okafor (CAM 07): mental health critical.</div></div>`,'320px, top right, max three, 4 seconds. Head word in the state colour, message in plain bone. Any toast about a person names their camera.'),
- g('Camera labels',`<div style="position:relative;height:120px;background:#13110d;border:2px solid var(--line);font:600 16px 'IBM Plex Mono'"><span style="position:absolute;left:10px;top:10px;background:rgba(11,9,8,.75);padding:2px 8px">CAM 01 · Work room A</span><span style="position:absolute;right:10px;top:10px;color:var(--blood);background:rgba(11,9,8,.75);padding:2px 8px">● REC</span><span style="position:absolute;left:10px;bottom:10px;color:var(--ash);background:rgba(11,9,8,.75);padding:2px 8px">Day 1 · 10:52:14</span></div>`,'Camera name top left, REC top right blinking at 1Hz, timestamp bottom left. Each sits on a 75% void plate so it reads over any scene. Mini feeds drop the timestamp and the names under desks.')
+ g('Camera labels',`<div style="position:relative;height:120px;background:#13110d;border:2px solid var(--line);font:600 16px 'IBM Plex Mono'"><span style="position:absolute;left:10px;top:10px;background:rgba(11,9,8,.75);padding:2px 8px">CAM 01 · Work room A</span><span style="position:absolute;right:10px;top:10px;color:var(--blood);background:rgba(11,9,8,.75);padding:2px 8px">● REC</span><span style="position:absolute;right:10px;bottom:10px;color:var(--ash);background:rgba(11,9,8,.75);padding:2px 8px">Day 1 · 10:52:14</span></div>`,'Fixed HUD, layer 3: camera name top left, REC top right blinking at 1Hz, timestamp bottom right, pinned to the slot corners. Each sits on a 75% void plate so it reads over any render. Mini feeds drop the timestamp and the name tags.')
 ].join('');
 start('mid');
 }
